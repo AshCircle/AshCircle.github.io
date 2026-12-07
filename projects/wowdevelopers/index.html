@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WowDevelopers Platform · 김재원</title>
+<meta name="description" content="교내 개발 학회 GDGoC Hongik의 회원 관리, 스터디 운영, 행사 신청을 통합 지원하는 학회 운영 플랫폼">
+<meta property="og:type" content="website">
+<meta property="og:title" content="WowDevelopers Platform · 김재원">
+<meta property="og:description" content="교내 개발 학회 GDGoC Hongik의 회원 관리, 스터디 운영, 행사 신청을 통합 지원하는 학회 운영 플랫폼">
+<meta property="og:image" content="https://ashcircle.github.io/assets/og.png">
+<link rel="canonical" href="https://ashcircle.github.io/projects/wowdevelopers/">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/IBMPlexSansKR-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body class="doc-page">
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="site-head"><div class="in">
+  <a class="brand" href="../../">김재원</a>
+  <nav class="site-nav" aria-label="사이트"><a href="../../#projects">프로젝트</a><a href="../../#activities">활동</a><a href="../../#skills">기술</a><a class="ext" href="https://refresh.cv/ashcircle" rel="noopener">이력서</a></nav>
+</div></header>
+<div class="doc">
+<nav class="toc" aria-label="이 페이지의 목차"><div class="t">WowDevelopers Platform</div><ol><li><a href="#sec-1">해결하려는 문제</a></li><li><a href="#sec-2">개발하며 마주친 문제</a></li><li><a href="#sec-3">서버 통합: 개발·운영 서버를 인스턴스 1대로</a></li><li><a href="#sec-4">기능 개발과 코드 리뷰: 디스코드 재연동</a></li><li><a href="#sec-5">트러블슈팅: 여러 페이지에 같은 데이터가 중복 조회</a></li><li><a href="#sec-6">설계: Cloudflare R2 서명 URL 기반 파일 스토리지 공통 모듈</a></li><li><a href="#sec-7">회고</a></li></ol></nav>
+<main id="main" class="prose">
+<p class="crumb"><a href="../../#projects">프로젝트</a><span>4 / 4</span></p>
+<details class="toc-m"><summary>목차</summary><ol><li><a href="#sec-1">해결하려는 문제</a></li><li><a href="#sec-2">개발하며 마주친 문제</a></li><li><a href="#sec-3">서버 통합: 개발·운영 서버를 인스턴스 1대로</a></li><li><a href="#sec-4">기능 개발과 코드 리뷰: 디스코드 재연동</a></li><li><a href="#sec-5">트러블슈팅: 여러 페이지에 같은 데이터가 중복 조회</a></li><li><a href="#sec-6">설계: Cloudflare R2 서명 URL 기반 파일 스토리지 공통 모듈</a></li><li><a href="#sec-7">회고</a></li></ol></details>
+
+  <h1>WowDevelopers Platform</h1>
+  <p class="lede">교내 개발 학회 GDGoC Hongik의 회원 관리, 스터디 운영, 행사 신청을 통합 지원하는 학회 운영 플랫폼</p>
+
+  <div class="meta">
+    <div class="k">기간</div><div class="v">2026.01 ~ 현재</div>
+    <div class="k">소속</div><div class="v">GDGoC Hongik 개발팀</div>
+    <div class="k">역할</div><div class="v full">백엔드 팀원. 2026년 1월 합류해, 팀의 DDD-Lite 구조와 컨벤션에 맞춰 기능 추가, 운영 버그 수정, 서버 통합을 맡음</div>
+    <div class="k">기여</div><div class="v full">develop 병합 PR 10건</div>
+    <div class="k">팀</div><div class="v full">2024-01부터 운영(누적 761커밋, 기여자 8명, 메인 Java 파일 445개). 2026년 활동 백엔드 인원은 본인 포함 5명. 개발팀 회의와 백엔드 회의 각 주 1회, PR은 코드 리뷰를 거쳐 병합</div>
+    <div class="k">기술</div><div class="v full">Java 17 · Spring Boot 3.2 · Spring Data JPA · QueryDSL · PostgreSQL(Supabase) · Redis · Spring Modulith · Spring Security · Docker Compose · GitHub Actions · EC2(ARM) · Cloudflare R2 · Sentry</div>
+    <div class="k">규모</div><div class="v full">활성 이용자 132명(2026년 2학기 기준)</div>
+    <div class="k">서비스</div><div class="v full"><a class="lk" href="https://onboarding.wawoo.dev/" rel="noopener">온보딩</a> &nbsp;/&nbsp; <a class="lk" href="https://study.wawoo.dev/" rel="noopener">스터디</a> &nbsp;/&nbsp; <a class="lk" href="https://admin.wawoo.dev/" rel="noopener">어드민</a></div>
+    <div class="k">저장소</div><div class="v full"><a class="lk" href="https://github.com/gdg-hongik-univ/gdsc-server" rel="noopener">github.com/gdg-hongik-univ/gdsc-server</a></div>
+  </div>
+
+  <h2 id="sec-1">해결하려는 문제</h2>
+  <div class="prob">
+    <p>GDGoC Hongik의 디스코드 커뮤니티는 자유롭게 의견을 나누도록 닉네임을 씁니다. 그러다 보니 닉네임을 무단으로 바꾸거나 중복 계정으로 가입하는 일이 생겼고 운영진은 학회원을 파악하려고 수백 명의 정보를 대조해야 했습니다.</p>
+    <p>학회 온보딩 시스템은 이 문제를 풀려고 2024년에 만들어졌습니다. 이 시스템은 개인정보 작성과 디스코드 연동을 단계로 나눠 학회원이 가입 조건을 확인하기 쉽게 하고 계좌이체를 수동으로 확인하던 결제를 토스페이먼츠 연동으로 자동화합니다.</p>
+  </div>
+
+  <h2 id="sec-2">개발하며 마주친 문제</h2>
+  <div class="cards">
+    <div class="card">
+      <div class="t"><span class="no">1</span>프리 티어 만료로 생길 추가 비용</div>
+      <ul>
+        <li>t2.micro의 프리 티어가 끝나면 인스턴스 1대와 공인 IP 요금이 새로 발생</li>
+        <li>개발 서버(x86 Ubuntu)와 운영 서버(ARM Amazon Linux)는 아키텍처와 OS도 달랐음</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="t"><span class="no">2</span>최초 연동만 가정한 디스코드 연동</div>
+      <ul>
+        <li>회원이 디스코드 계정을 바꾸면 다시 연동할 방법이 없음</li>
+        <li>기존 로직은 본인의 기존 사용자명과 닉네임까지 "중복"으로 판정</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="t"><span class="no">3</span>문서에 없는 팀 규칙</div>
+      <ul>
+        <li>2024-01부터 쌓인 코드와, 문서로 정리되지 않은 팀 컨벤션을 따라야 함</li>
+        <li>합류 초기 PR에서 문서에 없는 컨벤션을 짚는 리뷰를 많이 받음</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 id="sec-3">서버 통합: 개발·운영 서버를 인스턴스 1대로 <span class="sub"><a class="lk" href="https://github.com/gdg-hongik-univ/gdsc-server/pull/1340" rel="noopener">PR #1340</a></span></h2>
+  <div class="dg">
+    <div class="flow">
+      <div class="node w08"><b>요청</b>개발 도메인<br>운영 도메인</div>
+      <div class="arr"></div>
+      <div class="node acc"><b>Cloudflare</b>Origin Rule<br>도메인별로 포트를 매핑</div>
+      <div class="arr"></div>
+      <div class="node store" style="flex-grow:2.2; padding:2mm">
+        <b>EC2 t4g.small (ARM) 1대</b>
+        <div style="display:flex; gap:2mm; margin-top:1mm">
+          <div class="node"><b>개발 서버</b>Docker Compose 프로젝트</div>
+          <div class="node"><b>운영 서버</b>Docker Compose 프로젝트</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="decision">
+    <div class="dcols">
+      <div class="col">
+        <div class="lab">Alternatives</div>
+        <ul>
+          <li>인스턴스 2대 유지: 인스턴스 1대와 공인 IP 요금이 새로 발생</li>
+          <li>Nginx로 도메인 분기: 관리 주체가 모호해짐</li>
+        </ul>
+      </div>
+      <div class="col pick">
+        <div class="lab">Decision</div>
+        <ul>
+          <li>t4g.small 1대에 개발·운영을 Docker Compose 프로젝트로 분리 배치</li>
+          <li>두 서버가 같은 IP를 쓰게 되는 문제는 Cloudflare Origin Rule의 도메인 기반 포트 매핑으로 해결</li>
+          <li>개발 이미지 빌드를 ARM64로 바꾸고 컴포즈 파일·작업 경로·환경변수 파일명을 워크플로 변수로 분리</li>
+        </ul>
+      </div>
+      <div class="col cost">
+        <div class="lab">Tradeoffs</div>
+        <ul>
+          <li>개발과 운영이 인스턴스 1대를 함께 사용</li>
+          <li>t4g.small 무료 체험은 2026-12-31까지로 공지돼 있어, 이후 비용은 다시 확인해야 함</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot"><b>결과</b>&nbsp; 추가 비용(t2.micro 1대 + 공인 IP)이 발생하기 전에 차단하고 아키텍처·OS를 통일. 같은 구성을 2026-07 HI-ARC 서버에도 적용.<br>교내 GDG 세미나 발표(2026.04) <a class="lk" href="https://youtu.be/zI9A1aPvI5w" rel="noopener">Cloudflare로 개발/운영 요청 분리하기</a></div>
+  </div>
+
+
+  <h2 id="sec-4">기능 개발과 코드 리뷰: 디스코드 재연동 <span class="sub"><a class="lk" href="https://github.com/gdg-hongik-univ/gdsc-server/pull/1308" rel="noopener">PR #1308</a>, 2026-02-16 병합</span></h2>
+  <div class="cols2">
+    <div>
+      <h3>문제</h3>
+      <ul>
+        <li>디스코드 연동은 학회 가입 절차의 한 단계. 회원이 디스코드 계정을 바꾸면 다시 연동할 방법이 없었음</li>
+        <li>기존 로직이 최초 연동만 가정해, 본인이 쓰던 사용자명과 닉네임까지 중복으로 판정</li>
+      </ul>
+      <h3>구현</h3>
+      <ul>
+        <li>중복 검증 전에 "본인 정보인지"를 먼저 판정</li>
+        <li>같은 API로 받아 최초 연동과 재연동을 엔티티 메서드로 분리</li>
+        <li>디스코드 ID가 실제로 바뀐 경우에만 변경 이벤트를 발행해, 이전 계정의 역할 회수를 기존 핸들러에 위임</li>
+      </ul>
+    </div>
+    <div>
+      <h3>리뷰에서 익혀 지킨 팀 컨벤션</h3>
+      <ul>
+        <li>첫 PR의 리뷰를 바탕으로 구현을 다시 올리고 2주간 네 차례의 리뷰를 반영해 병합. 병합된 커밋 27개 중 19개가 리팩터링</li>
+        <li><b>값은 바깥에서 공급.</b> 판정에 필요한 정보를 메서드 안에서 조회해 만들지 않고 바깥에서 조회해 넘겨받음</li>
+        <li><b>DDD-Lite.</b> 회원 정보가 필요한 판정은 도메인 서비스에 둠</li>
+        <li><b>이름과 코드 규칙.</b> 새 용어를 만들지 않고 팀이 쓰는 용어와 접두사를 따름. 지역 변수의 final 제거, 중괄호 유지</li>
+        <li><b>이벤트.</b> 발행자는 구독자의 로직을 모르게 하고 발행 조건을 명시. 외부 호출 분리용과 도메인 경계 분리용을 구분하는 기준은 리뷰에서 직접 질문해 확인</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 id="sec-5">트러블슈팅: 여러 페이지에 같은 데이터가 중복 조회 <span class="sub"><a class="lk" href="https://github.com/gdg-hongik-univ/gdsc-server/pull/1372" rel="noopener">PR #1372</a></span></h2>
+  <div class="ts">
+    <div class="row"><div class="step">증상</div><div class="txt">스터디 수강 이력을 페이지 단위로 조회하면 같은 데이터가 여러 페이지에 중복으로 나옴</div></div>
+    <div class="row"><div class="step">원인 분석</div><div class="txt">페이징 쿼리에 정렬 기준이 없었음. 정렬 없이 offset·limit만 쓰면 페이지마다 행 순서가 보장되지 않음</div></div>
+    <div class="row"><div class="step">해결</div><div class="txt">기본 키 정렬을 추가</div></div>
+  </div>
+  <p class="small">운영 버그는 Sentry 알림과 사용자 피드백으로 발견하고 Sentry 트레이스로 원인을 좁힌 뒤 수정.</p>
+
+  <h3>그 밖의 운영 수정</h3>
+  <div class="tbox">
+    <table class="t">
+      <tr><th style="width:17mm">PR</th><th style="width:66mm">문제</th><th>수정</th></tr>
+      <tr><td><a class="lk" href="https://github.com/gdg-hongik-univ/gdsc-server/pull/1368" rel="noopener">#1368</a></td><td>과제 기간이 시작되기 전에 올린 커밋이 있으면 서버 오류(500)</td><td>"기간 안에 있는지" 검사를 "마감 이후인지" 검사로 바꿔, 미리 제출한 과제도 정상 판정</td></tr>
+      <tr><td><a class="lk" href="https://github.com/gdg-hongik-univ/gdsc-server/pull/1360" rel="noopener">#1360</a></td><td>하이픈이 들어간 정상 학교 이메일이 거부됨</td><td>정규식을 고치고 테스트 데이터에 해당 경우를 추가</td></tr>
+      <tr><td><a class="lk" href="https://github.com/gdg-hongik-univ/gdsc-server/pull/1377" rel="noopener">#1377</a></td><td>핸들러가 무료 주문 여부로 분기</td><td>무료 주문도 주문 완료 이벤트를 발행해 유료 주문과 같은 경로를 타도록 정리하고 쓰이지 않게 된 이벤트 제거</td></tr>
+      <tr><td><a class="lk" href="https://github.com/gdg-hongik-univ/gdsc-server/pull/1293" rel="noopener">#1293</a></td><td>쿠폰 이벤트 핸들러의 실행 방식이 다름</td><td>커밋 후 별도 트랜잭션에서 실행되는 모듈 리스너 방식으로 통일</td></tr>
+    </table>
+  </div>
+
+  <h2 id="sec-6">설계: Cloudflare R2 서명 URL 기반 파일 스토리지 공통 모듈 <span class="sub"><a class="lk" href="https://github.com/gdg-hongik-univ/gdsc-server/pull/1400" rel="noopener">PR #1400</a></span></h2>
+  <div class="decision">
+    <div class="dcols">
+      <div class="col">
+        <div class="lab">Alternatives</div>
+        <ul>
+          <li>Amazon S3: 과금 구조를 비교하니 송신 비용이 발생</li>
+          <li>서버 중계 방식: 파일이 서버를 거쳐 EC2 송신 비용이 발생</li>
+          <li>객체 키를 문자열로: 임의의 문자열이 키로 쓰일 수 있음</li>
+          <li>발급한 URL을 저장: URL은 만료됨</li>
+        </ul>
+      </div>
+      <div class="col pick">
+        <div class="lab">Decision</div>
+        <ul>
+          <li>이미지 저장으로 새 비용이 생기지 않는 것을 1순위로 두고 송신 비용이 없는 R2 선택</li>
+          <li>서버는 URL 서명만 하고 클라이언트가 R2와 직접 주고받음. 서명은 로컬에서 계산해 발급 시 네트워크 호출이 없음</li>
+          <li>객체 키를 값 객체로 다루고 코드 리뷰 논의를 거쳐 키 생성과 URL 발급의 책임을 분리</li>
+          <li>"도메인/UUID" 키 형식을 R2, S3, Google Cloud Storage, Azure Blob Storage가 모두 그대로 받는 것을 확인. 스토리지를 옮겨도 저장한 키를 그대로 사용</li>
+        </ul>
+      </div>
+      <div class="col cost">
+        <div class="lab">Tradeoffs</div>
+        <ul>
+          <li>AWS와 별도 환경을 관리하는 부담</li>
+          <li>권한, 파일 종류, 크기 정책은 이 모듈이 아니라 호출하는 서비스의 책임</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <h2 id="sec-7">회고</h2>
+  <ul>
+    <li>이 프로젝트에서 익힌 이벤트 레지스트리와 재시도 관리자 패턴을 HI-ARC 백엔드에 적용</li>
+    <li>최근 팀원들이 AI를 적극 활용하기 시작하면서 PLAN 기반 리뷰의 도입을 고려 중</li>
+  </ul>
+
+<nav class="pager" aria-label="다른 프로젝트"><a class="prev" href="../honggwart/"><span class="dir">이전 프로젝트</span><span class="nm">HongGwart · Overlayable</span></a></nav>
+</main>
+</div>
+<footer class="site-foot"><div class="in">
+  <span>김재원</span>
+  <span class="fl"><a href="mailto:eshcirc1e@gmail.com">eshcirc1e@gmail.com</a> · <a href="https://github.com/AshCircle" rel="noopener">GitHub</a> · <a href="https://eshcircle.tistory.com" rel="noopener">블로그</a> · <a href="https://refresh.cv/ashcircle" rel="noopener">이력서</a></span>
+  <span>마지막 갱신 2026-12-07</span>
+</div></footer>
+<script>
+(function () {
+  var links = [].slice.call(document.querySelectorAll('.toc a'));
+  if (!links.length || !('IntersectionObserver' in window)) return;
+  var map = {}, cur = null;
+  links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting || !map[e.target.id]) return;
+      if (cur) cur.removeAttribute('aria-current');
+      cur = map[e.target.id];
+      cur.setAttribute('aria-current', 'true');
+    });
+  }, { rootMargin: '-72px 0px -70% 0px' });
+  document.querySelectorAll('.prose h2[id]').forEach(function (h) { io.observe(h); });
+})();
+</script>
+</body>
+</html>

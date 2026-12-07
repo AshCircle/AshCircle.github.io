@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HongGwart · Overlayable · 김재원</title>
+<meta name="description" content="홍익대학교 캠퍼스의 실내외 길찾기 앱 &quot;홍그와트&quot;의 백엔드와, 지도 데이터를 입력하는 Chrome 확장 Overlayable">
+<meta property="og:type" content="website">
+<meta property="og:title" content="HongGwart · Overlayable · 김재원">
+<meta property="og:description" content="홍익대학교 캠퍼스의 실내외 길찾기 앱 &quot;홍그와트&quot;의 백엔드와, 지도 데이터를 입력하는 Chrome 확장 Overlayable">
+<meta property="og:image" content="https://ashcircle.github.io/assets/og.png">
+<link rel="canonical" href="https://ashcircle.github.io/projects/honggwart/">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/IBMPlexSansKR-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body class="doc-page">
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="site-head"><div class="in">
+  <a class="brand" href="../../">김재원</a>
+  <nav class="site-nav" aria-label="사이트"><a href="../../#projects">프로젝트</a><a href="../../#activities">활동</a><a href="../../#skills">기술</a><a class="ext" href="https://refresh.cv/ashcircle" rel="noopener">이력서</a></nav>
+</div></header>
+<div class="doc">
+<nav class="toc" aria-label="이 페이지의 목차"><div class="t">HongGwart · Overlayable</div><ol><li><a href="#sec-1">해결하려는 문제</a></li><li><a href="#sec-2">개발하며 마주친 문제</a></li><li><a href="#sec-3">아키텍처</a></li><li><a href="#sec-4">핵심 수치</a></li><li><a href="#sec-5">핵심 의사결정 3가지</a></li><li><a href="#sec-6">결과</a></li><li><a href="#sec-7">Overlayable을 설계하고 입력을 AI 에이전트에 맡긴 이유</a></li><li><a href="#sec-8">AI 에이전트에 맡기면서 둔 검증 장치</a></li><li><a href="#sec-9">트러블슈팅: CI에서만 &quot;데이터가 바뀌었다&quot;며 거절되는 이전 미리보기</a></li><li><a href="#sec-10">회고: 한계와 다음에 할 일</a></li></ol></nav>
+<main id="main" class="prose">
+<p class="crumb"><a href="../../#projects">프로젝트</a><span>3 / 4</span></p>
+<details class="toc-m"><summary>목차</summary><ol><li><a href="#sec-1">해결하려는 문제</a></li><li><a href="#sec-2">개발하며 마주친 문제</a></li><li><a href="#sec-3">아키텍처</a></li><li><a href="#sec-4">핵심 수치</a></li><li><a href="#sec-5">핵심 의사결정 3가지</a></li><li><a href="#sec-6">결과</a></li><li><a href="#sec-7">Overlayable을 설계하고 입력을 AI 에이전트에 맡긴 이유</a></li><li><a href="#sec-8">AI 에이전트에 맡기면서 둔 검증 장치</a></li><li><a href="#sec-9">트러블슈팅: CI에서만 &quot;데이터가 바뀌었다&quot;며 거절되는 이전 미리보기</a></li><li><a href="#sec-10">회고: 한계와 다음에 할 일</a></li></ol></details>
+
+  <h1>HongGwart · Overlayable</h1>
+  <p class="lede">홍익대학교 캠퍼스의 실내외 길찾기 앱 "홍그와트"의 백엔드와, 지도 데이터를 입력하는 Chrome 확장 Overlayable</p>
+
+  <div class="meta">
+    <div class="k">기간</div><div class="v">2026.03 ~ 2026.11</div>
+    <div class="k">소속</div><div class="v">2026 홍익대학교 컴퓨터공학과 졸업프로젝트</div>
+    <div class="k">역할</div><div class="v full">백엔드 단독(설계·구현·배포), Overlayable 설계·구현, 지도 데이터 입력과 입력 절차 설계. 프론트엔드 1명, 기획 1명과 함께 진행</div>
+    <div class="k">일정</div><div class="v full">2026.03 현장 답사 → 2026.05 백엔드와 Overlayable 개발 시작 → 2026-10-24 v1.0.0 운영 배포 → 2026-11-22 v1.2.0</div>
+    <div class="k">기술</div><div class="v full">Java 21 · Spring Boot 4.0 · Spring Data JPA · PostgreSQL(Supabase) · Flyway · Elasticsearch 8.13(Nori·ICU) · Testcontainers · Cloudflare R2 · Docker Compose · GitHub Actions · EC2 · CloudWatch Logs &nbsp;/&nbsp; Overlayable: Chrome Manifest V3 · Vanilla JS</div>
+    <div class="k">규모</div><div class="v full">건물 23개 · 운영 DB 기준 노드 5,649개, 간선 6,136개 · 엔드포인트 48개</div>
+    <div class="k">서비스</div><div class="v full">
+      <a class="lk" href="https://play.google.com/store/apps/details?id=com.honggwart" rel="noopener">Google Play</a><br>
+      <a class="lk" href="https://apps.apple.com/kr/app/id6826262538" rel="noopener">App Store</a></div>
+    <div class="k">저장소</div><div class="v full">
+      <a class="lk" href="https://github.com/HongGwart/Backend" rel="noopener">백엔드</a> &nbsp;/&nbsp; <a class="lk" href="https://github.com/AshCircle/Overlayable" rel="noopener">Overlayable</a></div>
+  </div>
+
+  <h2 id="sec-1">해결하려는 문제</h2>
+  <div class="prob">
+    <p>홍익대학교 서울캠퍼스는 좁은 부지에 건물이 붙어 있어 한 건물의 4층이 옆 건물의 5층으로 이어지는 것처럼 서로 다른 층끼리 연결된 통로가 많습니다. 신입생과 재학생 모두 처음 가는 강의실을 찾다 헤매고 프린터나 카페, 열람실의 위치와 운영 여부도 알기 어렵습니다.</p>
+    <p>네이버 지도와 카카오맵은 건물 사이의 경로만 안내하고 강의실을 목적지로 고를 수 없습니다. 그래서 건물 입구부터 강의실 앞까지 안내하고 교내 시설 정보까지 한곳에서 보여 주는 학교 전용 지도를 만들기로 했습니다.</p>
+  </div>
+
+  <h2 id="sec-2">개발하며 마주친 문제</h2>
+  <div class="cards">
+    <div class="card">
+      <div class="t"><span class="no">1</span>출입구가 여러 개인 건물</div>
+      <ul>
+        <li>건물 하나에 출입구가 여러 개</li>
+        <li>층 이동 수단(계단·엘리베이터)과 실내·실외가 섞인 경로를 안내해야 함</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="t"><span class="no">2</span>같은 장소, 다른 이름, 여러 개의 문</div>
+      <ul>
+        <li>"공학관 501호", "T동 501호", "T501"처럼 같은 장소를 다르게 부름</li>
+        <li>개발 DB 기준 호실 1,646곳 중 460곳은 문이 여러 개라 검색 결과가 중복</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="t"><span class="no">3</span>실내 지도 데이터가 없음</div>
+      <ul>
+        <li>건물 23개, 156개 층의 노드와 간선 좌표를 도면을 보고 직접 만들어야 함</li>
+        <li>사람이 입력하면 층 하나에 약 30분이 걸리고 층마다 간선이 다르게 그려짐</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 id="sec-3">아키텍처</h2>
+  <div class="dg">
+    <div class="lane">서비스 경로</div>
+    <div class="flow">
+      <div class="node w08"><b>앱</b>Android · iOS</div>
+      <div class="arr"></div>
+      <div class="node"><b>Spring Boot API</b>EC2 t4g.medium<br>Docker Compose</div>
+      <div class="arr"></div>
+      <div class="node acc"><b>메모리 그래프</b>길찾기(Dijkstra)<br>기동 시 적재, 편집 커밋 시 재구성</div>
+      <div style="flex:0 0 2mm"></div>
+      <div class="node acc"><b>Elasticsearch</b>접두 일치 자동완성<br>Nori·ICU 커스텀 이미지</div>
+      <div style="flex:0 0 2mm"></div>
+      <div class="node store"><b>PostgreSQL (Supabase)</b>노드 · 간선 · 장소 · 레이어</div>
+    </div>
+    <div class="lane">지도 데이터 입력 경로</div>
+    <div class="flow">
+      <div class="node acc"><b>AI 에이전트</b>브라우저를 조작해<br>층별 그래프 입력</div>
+      <div class="arr"></div>
+      <div class="node acc w13"><b>Overlayable</b>Chrome 확장. geojson.io 지도 위에<br>층별 도면을 겹쳐 점·선 편집</div>
+      <div class="arr"></div>
+      <div class="node acc w13"><b>편집 API</b>레이어 스냅샷 + 기대 리비전<br>리비전이 다르면 409로 거절</div>
+      <div class="arr"></div>
+      <div class="node store"><b>PostgreSQL</b>커밋 후 그래프 재구성,<br>이벤트로 색인 갱신</div>
+    </div>
+  </div>
+
+  <h2 id="sec-4">핵심 수치</h2>
+  <div class="kpis k3">
+    <div class="kpi"><div class="v">156<small>개 층</small></div><div class="l">실내 그래프 전부를 AI 에이전트로 입력</div><div class="c">노드 5,179개, 간선 5,686개(운영 DB 기준)</div></div>
+    <div class="kpi"><div class="v"><small>약</small> 30 → 10<small>분</small></div><div class="l">층당 지도 데이터 입력</div><div class="c">이전은 사람이 찍는 시간만, 이후는 입력과 검수를 합친 평균</div></div>
+    <div class="kpi"><div class="v">p95 9.1<small>ms</small></div><div class="l">혼합 부하 약 131 RPS</div><div class="c">합성 노드 5,000개, 로컬 측정(2026-10-06)</div></div>
+  </div>
+
+
+  <h2 id="sec-5">핵심 의사결정 3가지</h2>
+
+  <div class="decision">
+    <header><span class="no">결정 1</span><span class="t">RDB에 저장하고 메모리 그래프에서 Dijkstra 한 번으로 최적 출입구 쌍까지 찾는다</span></header>
+    <div class="dcols">
+      <div class="col">
+        <div class="lab">Alternatives</div>
+        <ul>
+          <li>A*, CCH: 휴리스틱 설계나 전처리가 필요</li>
+          <li>그래프 전용 DB: 학습과 운영 부담에 비해 필요성이 낮음</li>
+          <li>탐색 중 DB를 질의: 반복 접근 비용</li>
+          <li>건물을 그래프 노드로 포함: 건물을 관통하는 비용 0의 가짜 경로가 생김</li>
+        </ul>
+      </div>
+      <div class="col pick">
+        <div class="lab">Decision</div>
+        <ul>
+          <li>휴리스틱 설계와 전처리 없이 최적 경로를 보장하는 Dijkstra 채택. 알고리즘을 교체할 수 있도록 인터페이스로 분리</li>
+          <li>출발·도착 건물의 모든 출입구를 가상의 시작·종료 노드에 비용 0으로 연결해, 한 번의 탐색으로 최적 출입구 쌍까지 결정</li>
+          <li>탐색 상태를 (노드, 타고 온 엘리베이터 간선)으로 정의해 대기 시간을 탑승마다 한 번만 부과</li>
+          <li>노드와 간선은 테이블로 표현할 수 있고 저장·조회·참조 무결성을 RDB 기본 기능으로 충족</li>
+          <li>최단, 실내 우선, 계단 회피 세 모드를 한 요청에서 후보로 반환</li>
+        </ul>
+      </div>
+      <div class="col cost">
+        <div class="lab">Tradeoffs</div>
+        <ul>
+          <li>데이터가 바뀔 때 그래프를 다시 만들고 DB와 버전을 맞춰야 함. 프로젝트 규모에서 감수할 수 있다고 판단</li>
+          <li>서버를 여러 대로 늘리면 그래프 갱신 전파가 필요</li>
+          <li>출발지는 노드 ID로만 받고 실시간 위치와 재탐색은 범위에서 제외</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot"><b>측정</b>&nbsp; 합성 노드 5,000개, 로컬 일회용 컨테이너(2026-10-06). 자동완성·길찾기·노드 조회를 섞어 8개 워커로 120초간 15,690건을 요청해 전부 200, 약 131 RPS에서 p50 4.5ms, p95 9.1ms. 워커마다 요청 사이 50ms를 쉬는 조건에서 잰 지연 시간.</div>
+  </div>
+
+  <div class="decision">
+    <header><span class="no">결정 2</span><span class="t">검색의 단위("장소")와 길찾기의 단위("노드")를 분리하고 검수가 끝난 곳부터 전환한다</span></header>
+    <div class="dcols">
+      <div class="col">
+        <div class="lab">Alternatives</div>
+        <ul>
+          <li>초기 설계(검색과 길찾기의 단위를 노드 하나로 통일): 문이 여러 개인 호실(개발 DB 기준 460곳)이 검색에 중복 노출</li>
+          <li>임베딩 기반 검색: 교내에서만 통하는 명칭이 많아 일반 모델을 쓸 수 없고 직접 학습시키는 비용이 큼</li>
+        </ul>
+      </div>
+      <div class="col pick">
+        <div class="lab">Decision</div>
+        <ul>
+          <li>식별 단위인 "장소"와 좌표·간선을 가진 "노드"를 분리. 검색은 장소당 한 건, 길찾기는 그 장소의 모든 문을 후보로 사용</li>
+          <li>색인 시점에 여러 표기를 토큰으로 펼치는 접두 일치 자동완성(Elasticsearch)</li>
+          <li>한국어 분석기를 넣은 커스텀 이미지를 로컬·테스트·배포가 함께 사용. 분석기가 환경마다 다르면 통합 테스트가 의미를 잃음</li>
+          <li>런타임 플래그로 검수가 끝난 장소부터 전환. 기존 노드 ID·좌표·간선은 그대로 보존</li>
+          <li>소속이 확정되지 않은 노드는 추정으로 묶지 않고 기존 방식으로 검색에 남김</li>
+        </ul>
+      </div>
+      <div class="col cost">
+        <div class="lab">Tradeoffs</div>
+        <ul>
+          <li>처음에 단순화를 위해 합쳤던 두 개념을 실제 데이터가 쌓인 뒤 다시 분리</li>
+          <li>전환이 끝날 때까지 두 방식이 함께 동작</li>
+          <li>Elasticsearch를 함께 운영. 로컬 부하 측정에서 메모리 중앙값은 서버 422MiB, Elasticsearch 973MiB</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="decision">
+    <header><span class="no">결정 3</span><span class="t">편집기를 새로 만들지 않고 기존 편집기 위에 확장을 얹은 뒤, AI 에이전트가 쓰는 도구로 바꾼다</span></header>
+    <div class="dcols">
+      <div class="col">
+        <div class="lab">Alternatives</div>
+        <ul>
+          <li>전용 편집기 개발: 편집 UI를 새로 만드는 비용</li>
+          <li>실시간 공동 편집: 한 층은 한 명이 편집한다는 운영 규칙으로 단순화할 수 있음</li>
+          <li>사람이 계속 입력: 층당 약 30분이 걸리고 층마다 간선이 다르게 그려짐</li>
+        </ul>
+      </div>
+      <div class="col pick">
+        <div class="lab">Decision</div>
+        <ul>
+          <li>geojson.io 지도 위에 층별 도면을 겹치고 기존의 점·선 편집 기능을 그대로 쓰는 Chrome 확장 개발</li>
+          <li>약 10초마다 변경을 저장하고 원격 변경을 확인. 레이어마다 리비전을 두어 기대 리비전이 다르면 409로 거절하고 자동 병합하지 않음</li>
+          <li>브라우저를 조작하는 AI 에이전트가 입력하도록 전환하고 도구를 재설계. 진행 단계를 화면 문구로 알리고 층 전환을 직렬화하고 패널 요소에 접근성 이름을 부여</li>
+          <li>도구 사용법과 입력 절차를 지침 문서로 만들어 에이전트의 컨텍스트로 제공</li>
+        </ul>
+      </div>
+      <div class="col cost">
+        <div class="lab">Tradeoffs</div>
+        <ul>
+          <li>편집기 사이트 구조가 바뀌면 지도 탐색이 깨질 수 있음. 공식 전역 객체를 먼저 쓰고 실패하면 폴백하며 못 찾으면 화면 고정 모드로 동작</li>
+          <li>에이전트가 틀린 연결을 만들 위험. 추측 금지, 보류 목록, 저장값 재검증 규칙과 사람 검토 도구를 함께 설계</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+
+  <h2 id="sec-6">결과</h2>
+  <ul>
+      <li><b>Google Play와 App Store에 출시</b>(v1.0.0 운영 배포 2026-10-24). 다운로드 50+(Google Play 표시, 2026-12 기준)</li>
+      <li><b>지도 데이터.</b> 실내 156개 층의 노드 5,179개와 간선 5,686개(운영 DB 기준)를 모두 AI 에이전트로 입력</li>
+      <li><b>입력 시간.</b> 층당 약 30분(사람, 찍는 시간만) → 평균 약 10분(AI 에이전트, 입력과 검수 포함). 156개 층 기준으로 환산하면 약 78시간 분량 → 약 26시간 분량</li>
+      <li><b>공용 경로 정리.</b> 2026-11-24에 노드 121개·간선 116개 삭제와 레이어 35개 제거를 단일 트랜잭션으로 반영. 정리 전후로 89,648개 노드 쌍의 도달 가능성과 최단 거리를 대조해 달라진 쌍이 없었고 남은 노드의 좌표 변경은 0건</li>
+    </ul>
+  <figure class="fig">
+    <div class="fig-phones" style="grid-template-columns:0.4795fr 0.7573fr 0.7573fr"><div class="fig-item"><a class="zoom" href="../../assets/img/honggwart_app_route.png"><img src="../../assets/img/honggwart_app_route.png" alt="앱의 길찾기 화면. 홍문관 702호에서 제4공학관 멀티미디어실까지의 경로가 지도에 표시됨" width="339" height="707" loading="lazy" decoding="async"></a></div><div class="fig-item"><a class="zoom" href="../../assets/img/honggwart_app_summary.png"><img src="../../assets/img/honggwart_app_summary.png" alt="앱의 경로 요약 화면. 8분, 650m, 실내 40%와 구간별 이동 방법" width="443" height="585" loading="lazy" decoding="async"></a></div><div class="fig-item"><a class="zoom" href="../../assets/img/honggwart_app_indoor.png"><img src="../../assets/img/honggwart_app_indoor.png" alt="앱의 실내 안내 화면. 층 평면도 위에 경로와 엘리베이터 안내가 표시됨" width="443" height="585" loading="lazy" decoding="async"></a></div></div><div class="fig-shots"><div class="fig-item"><a class="zoom" href="../../assets/img/overlayable_input.png"><img class="shot" src="../../assets/img/overlayable_input.png" alt="Overlayable 입력 화면. geojson.io 지도 위에 층 도면을 겹치고 노드와 간선을 입력" width="1078" height="538" loading="lazy" decoding="async"></a></div></div>
+    <div class="fig-note"><b style="color:var(--ink-2)">위 3장: 앱의 실내외 길찾기</b> 경로 표시, 구간 요약(도보·구름다리·엘리베이터, 실내 비율), 층 평면도 위 안내 &nbsp;/&nbsp; <b style="color:var(--ink-2)">아래: Overlayable 입력 화면</b> geojson.io 지도 위에 층 도면을 겹치고 노드·간선을 입력(R동 홍문관 5층 레이어)</div>
+  </figure>
+
+  <h2 id="sec-7">Overlayable을 설계하고 입력을 AI 에이전트에 맡긴 이유</h2>
+  <ul>
+    <li>지도에서 고른 지점의 좌표(위도·경도)를 알려 주는 geojson.io 위에 층 도면을 겹치면 도면 위 위치의 좌표를 바로 얻을 수 있다고 생각</li>
+    <li>다른 프로젝트도 함께 진행하던 때라 데이터 입력이 병목이 되어 다른 일을 하지 못하는 것이 비효율적이라고 판단</li>
+    <li>사람이 손으로 그리면 일직선과 반듯한 각도로 정돈된 간선을 그리는 것이 불가능에 가까웠음</li>
+    <li>그래서 Overlayable 사용법과 노드·간선 입력 지침을 AI 에이전트에 제공해 입력을 맡김</li>
+  </ul>
+
+  <h2 id="sec-8">AI 에이전트에 맡기면서 둔 검증 장치</h2>
+  <div class="cols2">
+    <ul>
+      <li>한 번의 요청 안에서 배치 → 검수 → 자체 보정 → 저장값 재검증까지 수행. 저장 성공만으로 완료로 보지 않음</li>
+      <li>복도 중심선 골격을 먼저 정하고 실제 문 위치의 점을 짧은 접근 간선으로 연결</li>
+      <li>같은 물리적 위치로 확인된 구간만 다른 층과 같은 중심선·코너 좌표를 사용해 층끼리 어긋나지 않게 함</li>
+      <li>좌표 변환은 계산에 쓰지 않은 별도 지점으로 오차를 검사</li>
+    </ul>
+    <ul>
+      <li>확인할 수 없는 연결·소속은 추측하지 않고 보류 목록에 남김. 보류가 있으면 완료로 보고하지 않음</li>
+      <li>저장 요청이 통신 단절로 끝나면 "서버에는 저장됐을 수 있다"고 보고 자동 재전송과 층 전환을 중단</li>
+      <li>사람이 출입구·공용 경로·실외 계단을 지도에서 검토하는 로컬 웹 도구를 만들고 그 판정을 사전 검증(dry-run) → 단일 트랜잭션 반영 → 반영 후 재검증으로 적용</li>
+    </ul>
+  </div>
+
+  <h2 id="sec-9">트러블슈팅: CI에서만 "데이터가 바뀌었다"며 거절되는 이전 미리보기</h2>
+  <div class="ts">
+    <div class="row"><div class="step">증상</div><div class="txt">노드·간선을 다른 레이어로 옮기는 기능은 미리보기 → 토큰 → 실행의 2단계이고 그 사이 데이터가 바뀌면 409로 거절. 로컬(macOS)에서는 통과하던 미리보기가 CI(리눅스)에서만 거절됨</div></div>
+    <div class="row"><div class="step">원인 분석</div><div class="txt">리눅스 시계는 나노초까지 주는데 PostgreSQL은 마이크로초로 반올림해 저장. 바뀌지 않은 행의 시각이 달라 보임</div></div>
+    <div class="row"><div class="step">해결</div><div class="txt">저장 정밀도에 맞춰 비교하도록 수정</div></div>
+    <div class="row"><div class="step">재발 방지</div><div class="txt">호스트 시계와 무관하게 나노초를 강제하는 회귀 테스트(내림·올림·날짜 넘어감) 추가. 2026-09-29 기준 백엔드 테스트 237개가 macOS와 리눅스 ARM64 양쪽에서 통과</div></div>
+  </div>
+
+  <h2 id="sec-10">회고: 한계와 다음에 할 일</h2>
+  <ul>
+    <li>성능 수치는 로컬 합성 데이터로만 쟀고 운영 환경의 응답 시간은 측정하지 않음</li>
+    <li>메모리 그래프는 서버 1대를 전제로 함. 여러 대로 늘리려면 그래프 갱신 전파를 설계해야 함</li>
+    <li>배포 서버에서 Elasticsearch 커스텀 이미지를 직접 빌드하다, 555MB 베이스 레이어를 받는 데 10분 이상 걸려 배포가 타임아웃. CI에서 ARM64 이미지를 빌드·게시하고 서버는 내려받기만 하도록 변경. 태그를 Dockerfile 해시로 계산해 내용이 같으면 빌드를 건너뜀</li>
+  </ul>
+
+<nav class="pager" aria-label="다른 프로젝트"><a class="prev" href="../hiarc/"><span class="dir">이전 프로젝트</span><span class="nm">HI-ARC Platform</span></a><a class="next" href="../wowdevelopers/"><span class="dir">다음 프로젝트</span><span class="nm">WowDevelopers Platform</span></a></nav>
+</main>
+</div>
+<footer class="site-foot"><div class="in">
+  <span>김재원</span>
+  <span class="fl"><a href="mailto:eshcirc1e@gmail.com">eshcirc1e@gmail.com</a> · <a href="https://github.com/AshCircle" rel="noopener">GitHub</a> · <a href="https://eshcircle.tistory.com" rel="noopener">블로그</a> · <a href="https://refresh.cv/ashcircle" rel="noopener">이력서</a></span>
+  <span>마지막 갱신 2026-12-07</span>
+</div></footer>
+<script>
+(function () {
+  var links = [].slice.call(document.querySelectorAll('.toc a'));
+  if (!links.length || !('IntersectionObserver' in window)) return;
+  var map = {}, cur = null;
+  links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting || !map[e.target.id]) return;
+      if (cur) cur.removeAttribute('aria-current');
+      cur = map[e.target.id];
+      cur.setAttribute('aria-current', 'true');
+    });
+  }, { rootMargin: '-72px 0px -70% 0px' });
+  document.querySelectorAll('.prose h2[id]').forEach(function (h) { io.observe(h); });
+})();
+</script>
+</body>
+</html>

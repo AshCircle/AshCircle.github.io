@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HI-ARC Platform · 김재원</title>
+<meta name="description" content="홍익대학교 알고리즘 학회 HI-ARC의 학회원·스터디 운영과, 문제 풀이 기록 기반 랭킹을 통합 관리하는 웹 플랫폼">
+<meta property="og:type" content="website">
+<meta property="og:title" content="HI-ARC Platform · 김재원">
+<meta property="og:description" content="홍익대학교 알고리즘 학회 HI-ARC의 학회원·스터디 운영과, 문제 풀이 기록 기반 랭킹을 통합 관리하는 웹 플랫폼">
+<meta property="og:image" content="https://ashcircle.github.io/assets/og.png">
+<link rel="canonical" href="https://ashcircle.github.io/projects/hiarc/">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/IBMPlexSansKR-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body class="doc-page">
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="site-head"><div class="in">
+  <a class="brand" href="../../">김재원</a>
+  <nav class="site-nav" aria-label="사이트"><a href="../../#projects">프로젝트</a><a href="../../#activities">활동</a><a href="../../#skills">기술</a><a class="ext" href="https://refresh.cv/ashcircle" rel="noopener">이력서</a></nav>
+</div></header>
+<div class="doc">
+<nav class="toc" aria-label="이 페이지의 목차"><div class="t">HI-ARC Platform</div><ol><li><a href="#sec-1">해결하려는 문제</a></li><li><a href="#sec-2">개발하며 마주친 문제</a></li><li><a href="#sec-3">아키텍처</a></li><li><a href="#sec-4">핵심 의사결정 3가지</a></li><li><a href="#sec-5">결과</a></li><li><a href="#sec-6">변경을 안전하게 만든 순서</a></li><li><a href="#sec-7">인증</a></li><li><a href="#sec-8">의도적인 반정규화</a></li><li><a href="#sec-9">인프라 비용과 배포</a></li><li><a href="#sec-10">레이팅 집계 재설계</a></li><li><a href="#sec-11">외부 연동에서 실패를 조용히 두지 않기</a></li><li><a href="#sec-12">트러블슈팅 1: 환경 재빌드로 운영 DB가 삭제된 뒤 5일간의 복구</a></li><li><a href="#sec-13">트러블슈팅 2: 레이팅 배치가 15분마다 통째로 실패</a></li><li><a href="#sec-14">트러블슈팅 3: 조회는 되는데 생성만 404</a></li><li><a href="#sec-15">레거시 회원 이관은 데이터 마이그레이션으로</a></li><li><a href="#sec-16">회고: 한계와 다음에 할 일</a></li></ol></nav>
+<main id="main" class="prose">
+<p class="crumb"><a href="../../#projects">프로젝트</a><span>2 / 4</span></p>
+<details class="toc-m"><summary>목차</summary><ol><li><a href="#sec-1">해결하려는 문제</a></li><li><a href="#sec-2">개발하며 마주친 문제</a></li><li><a href="#sec-3">아키텍처</a></li><li><a href="#sec-4">핵심 의사결정 3가지</a></li><li><a href="#sec-5">결과</a></li><li><a href="#sec-6">변경을 안전하게 만든 순서</a></li><li><a href="#sec-7">인증</a></li><li><a href="#sec-8">의도적인 반정규화</a></li><li><a href="#sec-9">인프라 비용과 배포</a></li><li><a href="#sec-10">레이팅 집계 재설계</a></li><li><a href="#sec-11">외부 연동에서 실패를 조용히 두지 않기</a></li><li><a href="#sec-12">트러블슈팅 1: 환경 재빌드로 운영 DB가 삭제된 뒤 5일간의 복구</a></li><li><a href="#sec-13">트러블슈팅 2: 레이팅 배치가 15분마다 통째로 실패</a></li><li><a href="#sec-14">트러블슈팅 3: 조회는 되는데 생성만 404</a></li><li><a href="#sec-15">레거시 회원 이관은 데이터 마이그레이션으로</a></li><li><a href="#sec-16">회고: 한계와 다음에 할 일</a></li></ol></details>
+
+  <h1>HI-ARC Platform</h1>
+  <p class="lede">홍익대학교 알고리즘 학회 HI-ARC의 학회원·스터디 운영과, 문제 풀이 기록 기반 랭킹을 통합 관리하는 웹 플랫폼</p>
+
+  <div class="meta">
+    <div class="k">기간</div><div class="v">2025.05 ~ 현재</div>
+    <div class="k">역할</div><div class="v">백엔드 리드</div>
+    <div class="k">작업 구간</div><div class="v full">2025.05 합류, 관리자 인증 추가 → 2025.07 ~ 09 학회 플랫폼으로 전면 재구성 → 2026.07 ~ 08 인프라 이전, 테스트·구조 정비, 외부 문제 풀이 플랫폼 연동 전환(v1.0.0 2026-08-25, v1.1.0 2026-08-27)</div>
+    <div class="k">팀·기여</div><div class="v full">백엔드 누적 3명, 프론트엔드 2명. 커밋 573건 중 428건(약 75%), develop 병합 PR 62건. 2026.07 ~ 08 백엔드 커밋은 모두 본인</div>
+    <div class="k">기술</div><div class="v full">Java 25 · Spring Boot 4.0 · Spring Data JPA · QueryDSL · Flyway · PostgreSQL(Supabase) · Redis · Spring Security(OIDC + PKCE) · Spring Modulith · Docker · GitHub Actions · EC2 · CloudWatch Logs</div>
+    <div class="k">규모</div><div class="v full">실사용자 약 50명(학기별 변동), 누적 회원 343명·진행 학기 승인 학회원 155명(2026-08 운영 DB 기준). 도메인 10개, 엔드포인트 109개</div>
+    <div class="k">서비스</div><div class="v full"><a class="lk" href="https://intra.hiarc-official.com/" rel="noopener">intra.hiarc-official.com</a></div>
+    <div class="k">저장소</div><div class="v full"><a class="lk" href="https://github.com/HIARC-Developers/HIARC-Platform-BE" rel="noopener">github.com/HIARC-Developers/HIARC-Platform-BE</a></div>
+  </div>
+
+  <h2 id="sec-1">해결하려는 문제</h2>
+  <div class="prob">
+    <p>알고리즘 학회 HI-ARC에서 활동하려면 백준 아이디가 있어야 하지만 학회 가입 단계에서 이를 강제할 수단이 없었습니다. 구글 폼으로 활동 참여를 확인할 때마다 백준 아이디를 요구해야 했고 학회원이 활동 도중 뒤늦게 운영진에게 도움을 요청하는 일이 많았습니다.</p>
+    <p>그래서 학회 가입 시스템과, 가장 큰 학회 활동인 스터디의 출결 시스템, 알고리즘에 흥미를 붙이게 하는 자체 레이팅과 랭킹을 만들었습니다.</p>
+  </div>
+
+  <h2 id="sec-2">개발하며 마주친 문제</h2>
+  <div class="cards c2">
+    <div class="card">
+      <div class="t"><span class="no">1</span>서버 메모리 1GB에 올릴 수 없는 스크래핑 <span class="when">2025.08</span></div>
+      <ul>
+        <li>과제 채점에 필요한 "백준 그룹 내 문제 풀이 확인"을 Solved.ac API가 제공하지 않아, 로그인과 스크래핑이 필요</li>
+        <li>Spring Boot 서버 약 500MB에 ChromeDriver 약 500MB. 프리 티어 EC2(t2.micro)의 메모리는 1GB</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="t"><span class="no">2</span>외부 API의 서버 IP 차단 <span class="when">2025.08</span></div>
+      <ul>
+        <li>합류 전 구현은 레이팅 갱신을 위해 EC2에서 Solved.ac API로 한 번에 200회의 요청을 직접 전송</li>
+        <li>Solved.ac 쪽에서 EC2 인스턴스의 공인 IP를 차단</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="t"><span class="no">3</span>유실되는 외부 연동 실패 <span class="when">2026.08</span></div>
+      <ul>
+        <li>학회가 새 외부 문제 풀이 플랫폼의 파트너 API를 도입해 레이팅, 과제 채점, 스터디 명단, 공지 연동을 다시 설계</li>
+        <li>외부 장애가 내부 트랜잭션을 깨뜨리지 않고 실패가 유실되지 않아야 함</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="t"><span class="no">4</span>학회 규모에 비해 큰 고정 비용 <span class="when">2026.07</span></div>
+      <ul>
+        <li>RDS와 EC2(t2.micro 2대)에 월 약 30달러 지출</li>
+        <li>합류 전부터 RDS에 Public IP가 붙어 4개월간 과금</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 id="sec-3">아키텍처</h2>
+  <div class="dg">
+    <div class="lane">외부 플랫폼 동기화 경로</div>
+    <div class="dg-grid" style="grid-template-columns:1fr 7mm 1.1fr 7mm 1.15fr 7mm 1.15fr 7mm .9fr">
+      <div class="node"><b>도메인 서비스</b>트랜잭션 안에서<br>이벤트 발행(ID만 담음)</div>
+      <div class="arr"></div>
+      <div class="node acc"><b>이벤트 레지스트리</b>발행 이력을 같은<br>트랜잭션으로 DB에 저장</div>
+      <div class="arr"></div>
+      <div class="node acc"><b>커밋 후 리스너</b>별도 트랜잭션에서 현재<br>DB 상태로 전체 재구성</div>
+      <div class="arr"></div>
+      <div class="node acc"><b>연동 파사드</b>호출 제약·응답 스키마<br>검증, 오류 변환</div>
+      <div class="arr"></div>
+      <div class="node ext"><b>외부 문제 풀이 플랫폼</b>파트너 API</div>
+
+      <div style="grid-column:1 / 5"></div>
+      <div class="varr up"></div>
+      <div></div>
+      <div class="varr up"></div>
+      <div style="grid-column:8 / 10"></div>
+
+      <div style="grid-column:1 / 5"></div>
+      <div class="node acc"><b>재시도 관리자</b>5초 주기로 미완료 이벤트 재제출<br>결과가 같은 오류는 제외</div>
+      <div></div>
+      <div class="node acc"><b>레이팅 배치</b>15분 주기 · 회원별 커서</div>
+      <div style="grid-column:8 / 10"></div>
+    </div>
+    <div class="band"><b>요청 경로</b>&nbsp; 웹 클라이언트(학회원, 운영진) → Spring Boot API(EC2 t4g.small 1대, Docker Compose) → PostgreSQL(Supabase), Redis &nbsp;/&nbsp; 로그인: 외부 문제 풀이 플랫폼의 OIDC(PKCE)로 신원을 확인한 뒤 서버가 직접 토큰 발급 &nbsp;/&nbsp; 로그: CloudWatch Logs</div>
+  </div>
+
+
+  <h2 id="sec-4">핵심 의사결정 3가지</h2>
+
+  <div class="decision">
+    <header><span class="no">결정 1</span><span class="t">ChromeDriver 스크래핑을 서버에서 떼어 AWS Lambda로 옮기고 비동기로 호출한다</span><span class="when">2025.09</span></header>
+    <div class="dcols">
+      <div class="col">
+        <div class="lab">Alternatives</div>
+        <ul>
+          <li>같은 EC2에서 실행: 팀원이 구현한 Selenium 스크래핑을 서버 안에서 돌리면 서버 약 500MB에 ChromeDriver 약 500MB가 더해져 메모리 1GB로는 부족</li>
+          <li>인스턴스 스케일 업/아웃: 비용이 발생</li>
+          <li>동기 호출: 스크래핑이 끝날 때까지 클라이언트가 약 20초를 대기</li>
+        </ul>
+      </div>
+      <div class="col pick">
+        <div class="lab">Decision</div>
+        <ul>
+          <li>스크래핑 결과를 클라이언트가 즉시 확인할 필요가 없어, 결과적 일관성을 허용해도 된다고 판단</li>
+          <li>그룹 내 문제 해결 상태 조회에서만 쓰여 요청 빈도가 매우 낮을 것으로 예측. Lambda 프리 티어(월 100만 요청, 40만 GB-초) 안에서 처리 가능</li>
+          <li>Lambda로 옮기자고 제안. 서버리스용 경량 ChromeDriver를 찾아 Lambda Layer에 넣을 수 있는 용량으로 올림</li>
+          <li>서버의 Lambda 호출부를 정리하고 비동기 호출로 바꿔 결과는 따로 조회</li>
+        </ul>
+      </div>
+      <div class="col cost">
+        <div class="lab">Tradeoffs</div>
+        <ul>
+          <li>결과가 즉시 반영되지 않음</li>
+          <li>로그 없이 재시도했고 비동기 실행이라 예외가 사라짐. 결정 3에서 외부 연동을 다시 설계한 배경</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot"><b>결과</b>&nbsp; 스케일 업/아웃 없이 프리 티어 한도 안에서 메모리 문제를 해결하고 클라이언트 대기를 제거. 2026-08에 외부 문제 풀이 플랫폼의 스코어보드 조회로 교체하면서 Lambda와 스크래핑 코드를 모두 제거.<br>교내 GDG 세미나 발표(2025.11) <a class="lk" href="https://youtu.be/iH53ElrWV6U" rel="noopener">AWS Lambda로 가볍게 웹 스크래핑</a></div>
+  </div>
+
+  <div class="decision">
+    <header><span class="no">결정 2</span><span class="t">레이팅 갱신 호출을 스레드 안전 큐로 나눠 보내고 IP가 주기적으로 바뀌는 Lambda에서 호출한다</span><span class="when">2025.09</span></header>
+    <div class="dcols">
+      <div class="col">
+        <div class="lab">Alternatives</div>
+        <ul>
+          <li>EC2에서 한 번에 200회를 직접 요청(합류 전 구현): Solved.ac 쪽에서 EC2의 공인 IP를 차단</li>
+          <li>레이팅 전용 EC2 추가: 프리 티어를 넘어 비용이 생기고 한꺼번에 요청하는 방식이 그대로라 차단에서 안전하지 않음</li>
+        </ul>
+      </div>
+      <div class="col pick">
+        <div class="lab">Decision</div>
+        <ul>
+          <li>점수는 동시에 갱신될 필요가 없고 주기적으로만 갱신되면 충분하다고 판단</li>
+          <li>상대 서버에 부담이 가지 않도록 갱신 대상을 스레드 안전 큐(LinkedBlockingQueue)에 넣고 5초에 1회씩만 외부 API를 호출</li>
+          <li>호출은 Lambda를 거침. EC2와 별개의 IP를 쓰고 Cold Start로 IP가 주기적으로(약 30분) 바뀜</li>
+          <li>Lambda 프리 티어 한도(월 100만 요청)를 지키도록 호출 주기를 조정. 최대 300명을 30분마다 순회하면 월 약 45만 회</li>
+        </ul>
+      </div>
+      <div class="col cost">
+        <div class="lab">Tradeoffs</div>
+        <ul>
+          <li>30분마다 전 회원을 큐에 넣고 5초에 1건씩 소비하므로, 30분에 약 360건이 상한</li>
+          <li>승인 회원이 약 360명을 넘으면 큐가 쌓이다 용량(1,200)에서 누락되는 구조</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot"><b>이후</b>&nbsp; 2026-08에 외부 문제 풀이 플랫폼의 파트너 API로 전환하면서 이 구조를 다시 설계("레이팅 집계 재설계" 절).</div>
+  </div>
+
+  <div class="decision">
+    <header><span class="no">결정 3</span><span class="t">Spring Modulith 이벤트 레지스트리(트랜잭션 아웃박스)로 외부 동기화 실패에 대응한다</span><span class="when">2026.08</span></header>
+    <div class="dcols">
+      <div class="col">
+        <div class="lab">Alternatives</div>
+        <ul>
+          <li>외부 메시지 브로커(RabbitMQ·Kafka): 별도 인프라가 필요</li>
+          <li>도메인 간 연동을 모두 이벤트로: 읽기는 직접 조회로 두고 쓰기 전파만 이벤트로 처리</li>
+          <li>동기화 상태를 별도 테이블로: 외부에 조회 API가 없어 우리 기록만이 근거이므로 엔티티 컬럼으로 기록</li>
+        </ul>
+      </div>
+      <div class="col pick">
+        <div class="lab">Decision</div>
+        <ul>
+          <li>발행 이력을 비즈니스 트랜잭션과 함께 DB에 저장. 별도 인프라 없이 발행 이력을 남기고 재시도할 수 있음</li>
+          <li>커밋 후 별도 트랜잭션에서 외부 API를 호출하고 실패한 이벤트는 재시도 관리자가 5초 주기로 다시 제출</li>
+          <li>재시도해도 결과가 같은 오류(스키마 불일치 등)는 대상에서 걸러 무한 재제출 방지</li>
+          <li>이벤트에는 ID만 담고 핸들러가 현재 DB 상태로 전체를 재구성해, 중복 호출돼도 결과가 같음</li>
+        </ul>
+      </div>
+      <div class="col cost">
+        <div class="lab">Tradeoffs</div>
+        <ul>
+          <li>같은 이벤트가 여러 번 처리될 수 있어 모든 핸들러를 멱등하게 작성해야 함</li>
+          <li>발행 이력 테이블과 재시도 관리자를 애플리케이션 안에서 직접 운영</li>
+          <li>외부 API가 "보낸 명단이 최종 상태"인 방식이라 명단 전체를 매번 빠짐없이 구성해야 함</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot"><b>결과</b>&nbsp; 스터디 수강 기록 211건 중 151건(72%)이 조 미배정이어서 미배정 인원을 전용 조로 묶어 전원이 정확히 한 번씩 포함되게 함. 이벤트 레지스트리와 재시도 관리자는 GDGoC Hongik 서버에서 익힌 패턴을 적용.</div>
+  </div>
+
+
+  <h2 id="sec-5">결과</h2>
+  <div class="kpis k2">
+    <div class="kpi"><div class="v"><small>약</small> 20초 대기 제거</div><div class="l">스크래핑이 끝날 때까지 클라이언트가 기다리던 시간</div><div class="c">2025년, Lambda 비동기 호출로 전환하고 결과는 따로 조회</div></div>
+    <div class="kpi"><div class="v"><small>월</small> 약 30달러 절약</div><div class="l">인프라 비용</div><div class="c">RDS 약 20달러와 EC2 약 10달러를 없애고 공인 IP 요금만 남김. 무료 체험 기간에 맞춘 절감</div></div>
+  </div>
+
+  <h2 id="sec-6">변경을 안전하게 만든 순서 <span class="sub">테스트 → 구조 → 업그레이드 → 경로 교체</span></h2>
+  <ul>
+    <li><b>현행 동작을 먼저 고정.</b> 도메인 단위, 서비스, 리포지토리, 전역 API 스모크, 이벤트 핸들러 통합 테스트를 추가하고 채점 경로를 바꾸기 전에 특성화 테스트를 추가. 그 과정에서 찾은 결함(널 참조, 과제 영구 잠김)을 함께 수정</li>
+    <li><b>구조 개선은 나눠서.</b> 마일스톤 7단계(M0~M6, 단계마다 태그)로 도메인 이벤트와 애그리거트 루트 도입</li>
+    <li><b>업그레이드는 섞지 않고 순서대로.</b> 사용 중인 의존성이 올리려는 Spring Boot 버전에서 지원되는지 먼저 확인하고 Spring Boot 3.2 → 3.4 → 4.0, Java 25로 올림. 빌드 도구, JWT 라이브러리, 테스트 애너테이션은 각각 독립 커밋으로 먼저 이전. JWT 라이브러리를 바꿀 때는 구·신 스택이 같은 입력에 대해 바이트 단위로 같은 토큰을 만드는지 검증해, 기존 로그인 세션이 무효화되지 않는지 확인</li>
+    <li><b>스키마는 Flyway로.</b> 운영·개발 서버를 검증 모드(validate)로 바꾸고 실제 PostgreSQL에서 마이그레이션을 돌려 보는 검증 태스크를 추가. DB는 롤백되지 않으므로 마이그레이션은 추가형 변경만 허용</li>
+  </ul>
+
+  <div class="cols2">
+    <div>
+      <h2 id="sec-7">인증</h2>
+      <ul>
+        <li>Google OAuth 2.0 로그인을 구현하고 이후 로그인 주체를 외부 문제 풀이 플랫폼의 OIDC(PKCE)로 전환</li>
+        <li>외부 인증은 로그인 시점의 신원 확인에만 쓰고 이후 인증은 서버가 직접 발급한 토큰으로 처리</li>
+        <li>토큰은 쿠키로 전달해 서브도메인 간 인증 정보를 유지하고 Refresh Token은 Redis에 저장</li>
+        <li>Refresh Token 탈취에 대비해 재발급할 때마다 토큰을 교체(Rotating Refresh Token)</li>
+      </ul>
+      <h2 id="sec-8">의도적인 반정규화</h2>
+      <ul>
+        <li>회원마다 최근 365일의 일별 문제 해결 여부를 보관해야 했고 별도 저장소 없이 RDB 안에서 해결</li>
+        <li>0과 1로 이루어진 365자 고정 길이 문자열을 한 컬럼에 담고 매일 한 칸씩 밀어 갱신</li>
+      </ul>
+    </div>
+    <div>
+      <h2 id="sec-9">인프라 비용과 배포</h2>
+      <ul>
+        <li>합류 전부터 RDS에 붙어 있던 Public IP를 제거해 4개월간 나가던 과금을 없애고 DB 접근은 EC2 bastion을 거치도록 구성</li>
+        <li>EC2 t2.micro 2대를 무료 체험 인스턴스 t4g.small(ARM) 1대로 통합</li>
+        <li>RDS MySQL을 Supabase PostgreSQL로 이전</li>
+        <li>운영 배포를 GitHub Release 태그 트리거로 변경. 이미지 태그는 불변(커밋 SHA·버전)으로 하고 빌드 없이 기존 이미지를 다시 배포하는 롤백 워크플로 추가</li>
+        <li>로그는 도커 로그 드라이버로 CloudWatch Logs에 보내 앱에 AWS 의존성을 넣지 않음. 요청 로깅 필터는 본문을 읽지 않게 해 인증 코드·토큰이 평문으로 남지 않게 함</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="cols2">
+    <div>
+      <h2 id="sec-10">레이팅 집계 재설계 <span class="sub">2026-08</span></h2>
+      <ul>
+        <li>외부 문제 풀이 플랫폼의 파트너 API로 전환하면서 큐와 5초 폴링을 없애고 15분 배치로 변경</li>
+        <li>회원마다 어디까지 집계했는지를 커서로 기록하고 그 뒤의 기간 증분만 집계. 7일을 넘는 소급분은 버림</li>
+      </ul>
+    </div>
+    <div>
+      <h2 id="sec-11">외부 연동에서 실패를 조용히 두지 않기</h2>
+      <ul>
+        <li>과제 URL은 등록 시점에 파싱. 잘못된 URL은 채점 때 실패하는 대신 등록 즉시 400으로 거부</li>
+        <li>자격증명 없이도 컨텍스트가 기동하게 해, 연동 전 구간을 목(mock)으로 검증</li>
+        <li>학회원 승인 이벤트를 발행 지점 11곳(서비스 4개)에서 한 컴포넌트로 모아 판정하고 리스너가 외부 문제 풀이 플랫폼의 팀 가입을 호출</li>
+      </ul>
+    </div>
+  </div>
+
+
+  <h2 id="sec-12">트러블슈팅 1: 환경 재빌드로 운영 DB가 삭제된 뒤 5일간의 복구 <span class="sub">2025-05-10 ~ 05-14</span></h2>
+  <div class="ts">
+    <div class="row"><div class="step">증상</div><div class="txt">새벽에 서버가 원인 불명으로 중단. 로그가 나오지 않고 EC2에 접속할 수 없었음. 당시 구성은 Elastic Beanstalk와 RDS</div></div>
+    <div class="row"><div class="step">원인 분석</div><div class="txt">
+      <ul>
+        <li>복구하려고 Elastic Beanstalk 환경을 직접 재빌드했는데, 환경에 연결된 RDS 인스턴스가 함께 삭제됨. 재빌드 경고 문구의 뜻을 잘못 이해한 것이 원인</li>
+        <li>테이블이 모두 사라졌고 스냅샷에도 데이터가 없어 원본 복구가 불가능. 서버가 처음 멈춘 원인은 끝내 확인하지 못함</li>
+      </ul>
+    </div></div>
+    <div class="row"><div class="step">해결</div><div class="txt">
+      <ul>
+        <li>재배포한 뒤, 팀원이 찾은 4월 30일 기준 점수와 스트릭 백업본을 기준으로 복구 범위를 5월 7일 06:00 ~ 5월 12일 18:33으로 좁힘</li>
+        <li>학회원 약 160명의 풀이 기록을 백준에서 팀이 나눠 역추적해 점수를 다시 계산하고 갱신 쿼리를 작성</li>
+        <li>쿼리 실행 전에 DB 스냅샷을 만들고 운영 중 동시성 문제를 피하려 새벽에 실행. 점수를 재검증한 뒤 5월 14일에 정상화를 공지</li>
+      </ul>
+    </div></div>
+    <div class="row"><div class="step">재발 방지</div><div class="txt">
+      <ul>
+        <li>RDS 삭제 방지 옵션을 켬. 배운 것: DB는 어떤 작업이든 백업을 만든 뒤에 진행</li>
+        <li>당시 다음 과제로 적은 컨테이너 기반 배포는 2025-07에 테스트 서버, 2025-08에 운영 서버까지 Docker 기반으로 전환</li>
+        <li>복구 과정을 날짜별로 기록해 공개. <a class="lk" href="https://eshcircle.tistory.com/3" rel="noopener">내 손으로 데이터베이스를 날린, 그 후 5일간의 이야기</a></li>
+      </ul>
+    </div></div>
+  </div>
+
+  <h2 id="sec-13">트러블슈팅 2: 레이팅 배치가 15분마다 통째로 실패 <span class="sub">2026-08-24 ~ 08-26</span></h2>
+  <div class="ts">
+    <div class="row"><div class="step">증상</div><div class="txt">15분 주기 레이팅 배치가 회차마다 전체 실패</div></div>
+    <div class="row"><div class="step">원인 분석</div><div class="txt">
+      <ul>
+        <li>레거시 회원 이관을 위해 핸들 앞에 붙인 접두사가 필터 없이 외부 API로 나감</li>
+        <li>사전 예측은 "없는 핸들 경고가 쌓이는 정도"였지만 실제로는 형식 검증에서 걸려 같은 청크의 정상 핸들 155명까지 전부 실패</li>
+      </ul>
+    </div></div>
+    <div class="row"><div class="step">해결</div><div class="txt">접두사가 붙은 핸들을 요청 명단에서 제외</div></div>
+    <div class="row"><div class="step">재발 방지</div><div class="txt">
+      <ul>
+        <li>배치가 죽은 것으로 오해하지 않도록 제외 건수와 남은 대상 수를 회차마다 한 줄로 기록</li>
+        <li>이어서 드러난 문제: 명세에 없던 응답 형태를 추정으로 구현했는데 실제와 달라 매 틱 실패. 실측 응답으로 매핑을 고치고 골든 페이로드 테스트를 실제 형태로 교체</li>
+      </ul>
+    </div></div>
+  </div>
+
+  <h2 id="sec-14">트러블슈팅 3: 조회는 되는데 생성만 404 <span class="sub">2026-08-23</span></h2>
+  <div class="ts">
+    <div class="row"><div class="step">증상</div><div class="txt">외부 문제 풀이 플랫폼의 스터디 생성 호출이 404. 같은 시각 조회 호출은 정상</div></div>
+    <div class="row"><div class="step">원인 분석</div><div class="txt">
+      <ul>
+        <li>조회가 정상이어서 처음에는 "경로는 문제없다"고 잘못 판단</li>
+        <li>원인은 경로 끝 슬래시 누락. 서버가 301로 리다이렉트하는데, 조회(GET)는 따라가서 성공하고 생성·수정(POST·PUT)은 본문이 유실돼 실패. 이 비대칭 때문에 원인 파악이 늦어짐</li>
+      </ul>
+    </div></div>
+    <div class="row"><div class="step">해결</div><div class="txt">경로 9개 수정</div></div>
+  </div>
+
+  <div class="cols2">
+    <div>
+      <h2 id="sec-15">레거시 회원 이관은 데이터 마이그레이션으로</h2>
+      <ul>
+        <li>로그인 주체를 외부 문제 풀이 플랫폼의 OIDC로 바꾸면서 핸들이 없는 레거시 회원은 새 계정으로 다시 가입. 원래 쓰던 학교 이메일·학번을 넣으면 "다른 회원과 중복"으로 막힘</li>
+        <li>애플리케이션에 예외 규칙을 넣으면 중복 검사에 레거시 분기가 남음. 마이그레이션으로 레거시 값에 접두사를 붙여 어떤 입력과도 일치하지 않게 하고 원래 값은 백업 테이블에 보관</li>
+        <li>실데이터 343건으로 검증: 접두사 누락 0, 이중 부착 0, 백업에서 원값 복구 불일치 0</li>
+      </ul>
+    </div>
+    <div>
+      <h2 id="sec-16">회고: 한계와 다음에 할 일</h2>
+      <ul>
+        <li>요청 추적 ID, 메트릭 스택, 에러율 알람이 아직 없어 다음 과제로 남음</li>
+        <li>t4g.small 무료 체험(2026-12-31까지 공지)의 연장 여부에 따라 비용을 다시 확인해야 함</li>
+      </ul>
+    </div>
+  </div>
+
+<nav class="pager" aria-label="다른 프로젝트"><a class="prev" href="../pulsemetry/"><span class="dir">이전 프로젝트</span><span class="nm">Pulsemetry</span></a><a class="next" href="../honggwart/"><span class="dir">다음 프로젝트</span><span class="nm">HongGwart · Overlayable</span></a></nav>
+</main>
+</div>
+<footer class="site-foot"><div class="in">
+  <span>김재원</span>
+  <span class="fl"><a href="mailto:eshcirc1e@gmail.com">eshcirc1e@gmail.com</a> · <a href="https://github.com/AshCircle" rel="noopener">GitHub</a> · <a href="https://eshcircle.tistory.com" rel="noopener">블로그</a> · <a href="https://refresh.cv/ashcircle" rel="noopener">이력서</a></span>
+  <span>마지막 갱신 2026-12-07</span>
+</div></footer>
+<script>
+(function () {
+  var links = [].slice.call(document.querySelectorAll('.toc a'));
+  if (!links.length || !('IntersectionObserver' in window)) return;
+  var map = {}, cur = null;
+  links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting || !map[e.target.id]) return;
+      if (cur) cur.removeAttribute('aria-current');
+      cur = map[e.target.id];
+      cur.setAttribute('aria-current', 'true');
+    });
+  }, { rootMargin: '-72px 0px -70% 0px' });
+  document.querySelectorAll('.prose h2[id]').forEach(function (h) { io.observe(h); });
+})();
+</script>
+</body>
+</html>
