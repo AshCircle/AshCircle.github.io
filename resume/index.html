@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>김재원 · 이력서</title>
+<meta name="description" content="김재원. 제약 조건을 이해하고, 합리적인 기술 선택으로 문제를 해결하는 백엔드 개발자">
+<meta property="og:type" content="website">
+<meta property="og:title" content="김재원 · 이력서">
+<meta property="og:description" content="김재원. 제약 조건을 이해하고, 합리적인 기술 선택으로 문제를 해결하는 백엔드 개발자">
+<meta property="og:image" content="https://ashcircle.github.io/assets/og.png">
+<link rel="canonical" href="https://ashcircle.github.io/resume/">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/IBMPlexSansKR-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/resume.css">
+</head>
+<body class="resume-page">
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="site-head"><div class="in">
+  <a class="brand" href="../">김재원</a>
+  <nav class="site-nav" aria-label="사이트"><a href="../#projects">프로젝트</a><a href="../#activities">활동</a><a href="../#skills">기술</a><a href="../resume/" aria-current="page">이력서</a></nav>
+</div></header>
+<main id="main" class="rs">
+<button class="btn rs-print" id="rs-print" type="button" hidden>인쇄 · PDF 저장</button>
+<header class="rs-profile">
+<h1 class="rs-name">김재원</h1>
+<p class="rs-email"><a href="mailto:eshcirc1e@gmail.com">eshcirc1e@gmail.com</a></p>
+<div class="rs-about">
+<p><strong>제약 조건을 이해하고, 합리적인 기술 선택으로 문제를 해결하는 백엔드 개발자</strong></p>
+<p>성능, 비용, 운영 복잡도를 함께 따져 문제에 맞는 해결책을 고릅니다.</p>
+<p>기술 도입 자체보다, 그 기술이 지금 문제에 왜 맞는지 설명할 수 있는 설계를 지향합니다.</p>
+<p>Engineering Trade-offs | Resource Efficiency | Pragmatic Design</p>
+</div>
+</header>
+
+<div class="rs-cols">
+
+
+<div class="rs-main">
+
+<section class="rs-sec" id="projects">
+<h2 class="rs-h">프로젝트</h2>
+
+<article class="rs-entry rs-pair">
+<div class="rs-row">
+<h3 class="rs-title">Pulsemetry - OpenTelemetry 기반 사내 AI 분석 대시보드</h3>
+<p class="rs-org">Team 376</p>
+</div>
+<div class="rs-row rs-row-date">
+<p class="rs-role">Backend Developer</p>
+<p class="rs-date">2026년 6월 - 2026년 11월</p>
+</div>
+<div class="rs-body">
+<p>Claude Code, Codex 등 AI 개발 도구의 사용량과 비용을 통합해 조직, 팀, 구성원별 활용 현황을 파악할 수 있는 사내 분석 대시보드입니다.</p>
+<p>3인 팀의 백엔드 개발자로서 OpenTelemetry 데이터 수집, 정규화, 적재 파이프라인과 Kafka 기반 비동기 처리 구조를 설계하고 구현했으며, 부하 시험으로 처리량을 개선했습니다.</p>
+<p>저장소: <a href="https://github.com/soma-376/pulsemetry-backend" target="_blank" rel="noopener">github.com/soma-376/pulsemetry-backend</a></p>
+<ul>
+<li><strong>재처리해도 중복되지 않는 저장 구조 설계</strong>
+<ul>
+<li>Claude Code와 Codex의 서로 다른 OpenTelemetry 데이터를 공통 스키마로 정규화하고, 이벤트 발생 시점의 팀 소속을 기준으로 조직, 팀, 구성원에 귀속</li>
+<li>원본의 불변값으로 관측 ID를 생성하고 동일 관측은 최신 행으로 교체하도록 해, 재전송과 재처리에도 중복 집계되지 않는 ClickHouse 저장 구조 설계</li>
+<li>JSON 문자열의 토큰과 비용을 타입 있는 컬럼으로 분리하고, 조직과 기간별 조회에 맞춰 월별 파티션과 정렬 키 설계</li>
+<li>개발 환경 검증에서 116,515건 중 중복 0건 확인</li>
+</ul></li>
+<li><strong>접수와 처리를 분리하고 처리 속도를 조절하는 Kafka 구조 설계</strong>
+<ul>
+<li>저장소 성능 저하 시 클라이언트 요청까지 지연되던 구조를 접수와 처리로 분리하고, Gateway와 파이프라인 사이에 Kafka 배치</li>
+<li>수용한 요청을 Kafka에 버퍼링해 클라이언트의 요청과 응답 흐름은 유지하고, 백엔드는 감당 가능한 속도로 처리하도록 설계</li>
+<li>모든 처리 단계 사이에 Kafka를 두는 것은 과한 설계로 판단해 Gateway와 파이프라인 사이 한 곳에만 배치하고, 구조 복잡도 제한</li>
+<li>Gateway는 RDB 조회 없이 JWT만 검증하도록 변경해 버퍼 앞단의 의존성 제거</li>
+<li>SQS와 비교해 오프셋으로 처리 진척을 관리하고, 오프셋을 되돌려 동일 경로로 재처리할 수 있는 Kafka 채택. 운영 복잡도는 감수</li>
+<li>성공 응답의 의미를 "적재 완료"에서 "Kafka 접수"로 변경하고 중복 전달 가능성을 수용하되, 중복은 교체 저장 구조로 처리</li>
+<li>EKS 위에 Strimzi Kafka를 구성하고, 브로커 1대 장애에도 쓰기를 유지하도록 브로커 3대, 복제 계수 3, 최소 동기화 복제본 수 2로 설정</li>
+</ul></li>
+<li><strong>관측 지표와 부하 시험으로 병목을 찾아 처리량 개선</strong>
+<ul>
+<li>단건 처리에서 초당 약 80건에 포화되던 처리량을 배치 소비로 전환해 400 RPS까지 개선하고, 이후 DB 조회 묶기와 수평 확장으로 800 RPS까지 통과</li>
+<li>접수 성공과 실제 저장을 구분할 수 있도록 단계별 지표와 Kafka 지연 지표를 Prometheus와 Grafana로 구성해 병목 분석에 활용하고, Loki와 Tempo를 연동해 Gateway부터 ingest까지 하나의 추적으로 연결</li>
+<li>개발 환경에서 k6 계단 부하 시험으로 Kafka 지연이 쌓이지 않는 최대 유입량을 측정하고, 병목을 하나씩 제거하며 재측정</li>
+<li>레코드마다 INSERT와 S3 PUT이 발생하는 단건 처리가 병목임을 확인하고 배치 소비로 전환</li>
+<li>메모리 증설 대신 배치 전환을 선택해 같은 ClickHouse 사양에서 CPU 최대 사용량을 3.21코어에서 0.90코어로, 메모리 최대 사용량을 10.02GiB에서 2.86GiB로 감소</li>
+<li>사용량 대시보드는 데이터가 0.1초 안에 반영될 필요가 없다고 판단해, 적재 완료 p95 지연이 0.1~0.2초에서 2초대로 증가하는 것을 수용</li>
+<li>1,200 RPS 부하에서 초당 약 1,090건의 포화 지점 확인</li>
+</ul></li>
+<li><strong>Jira 기반 개발 프로세스 자동화와 리뷰, ADR 체계 도입</strong>
+<ul>
+<li>브랜치 푸시, PR 생성, 병합에 맞춰 Jira 티켓 상태를 자동 전환하고 PR 제목과 티켓 링크를 채우는 워크플로 구성</li>
+<li>리뷰어 자동 할당과 승인 1명 이상의 병합 조건을 협업 컨벤션으로 정하고, 설계 결정을 ADR로 남기는 체계를 마련해 5개 저장소의 문서와 ADR 충돌을 전수 검토</li>
+</ul></li>
+</ul>
+</div>
+</article>
+
+<article class="rs-entry rs-pair">
+<div class="rs-row">
+<h3 class="rs-title">HongGwart - 홍익대학교 내비게이션</h3>
+<p class="rs-org">Team HongGwart</p>
+</div>
+<div class="rs-row rs-row-date">
+<p class="rs-role">Software Engineer</p>
+<p class="rs-date">2026년 3월 - 2026년 11월</p>
+</div>
+<div class="rs-body">
+<p>졸업프로젝트로 개발해 Google Play와 App Store에 출시한 홍익대학교 캠퍼스 내비게이션 서비스입니다. 건물 내부와 건물 간 연결통로를 반영해 목적지까지의 이동 경로를 안내합니다.</p>
+<p>백엔드를 단독으로 맡아 지도 데이터 모델, 길찾기, 검색을 설계하고 구현했으며, 지도 데이터 입력용 Chrome 확장 프로그램 Overlayable을 개발했습니다.</p>
+<p>서비스: <a href="https://play.google.com/store/apps/details?id=com.honggwart" target="_blank" rel="noopener">Google Play</a>, <a href="https://apps.apple.com/kr/app/id6826262538" target="_blank" rel="noopener">App Store</a> | 저장소: <a href="https://github.com/HongGwart/Backend" target="_blank" rel="noopener">github.com/HongGwart/Backend</a>, <a href="https://github.com/AshCircle/Overlayable" target="_blank" rel="noopener">github.com/AshCircle/Overlayable</a></p>
+<ul>
+<li><strong>다중 출입구를 반영한 데이터 모델 설계</strong>
+<ul>
+<li>건물과 호실에 출입구가 여러 개인 캠퍼스 특성을 반영하기 위해 2026년 3월부터 팀원들과 현장을 답사해 도면을 촬영하고 출입구의 정확한 위치를 확인</li>
+<li>호실 1,646곳 중 460곳에 문이 여러 개라 검색 결과가 중복되던 문제를, 식별 단위인 "장소"와 좌표, 간선을 가진 "노드"를 분리해 해결</li>
+<li>검색은 장소당 한 건으로 제공하고, 길찾기는 해당 장소의 모든 문을 후보로 사용하도록 설계</li>
+<li>런타임 플래그로 검수가 끝난 장소부터 전환해 기존 노드 ID, 좌표, 간선을 보존</li>
+</ul></li>
+<li><strong>길찾기 엔진 설계</strong>
+<ul>
+<li>합성 노드 5,000개 로컬 측정에서 혼합 부하 약 131 RPS 기준 p95 9.1ms 기록</li>
+<li>출발 건물과 도착 건물의 모든 출입구를 가상의 시작 노드와 종료 노드에 비용 0으로 연결해 Dijkstra 한 번으로 최적 출입구 쌍까지 탐색</li>
+<li>설계 단계에서 Dijkstra, A*, CCH를 비교하고 휴리스틱 설계와 전처리 없이 최적 경로를 보장하는 Dijkstra를 채택했으며, 알고리즘을 교체할 수 있도록 인터페이스로 분리</li>
+<li>노드와 간선을 테이블로 표현하고 저장, 조회, 참조 무결성을 RDB 기본 기능으로 충족할 수 있어 RDB를 선택. 그래프 전용 DB는 학습과 운영 부담에 비해 필요성이 낮다고 판단</li>
+<li>탐색 중 DB 반복 접근 비용을 줄이기 위해 노드와 간선을 메모리 그래프로 구성하고, 데이터 변경 시 그래프 재생성과 DB 버전 동기화 부담은 프로젝트 규모에서 감수할 수 있다고 판단</li>
+</ul></li>
+<li><strong>검색어 자동완성 설계</strong>
+<ul>
+<li>"공학관 501호", "T501"처럼 같은 장소를 다르게 부르는 문제를 색인 시점에 여러 표기를 토큰으로 펼치는 접두 일치 자동완성으로 해결</li>
+<li>임베딩 기반 검색도 검토했지만 교내에서만 통하는 명칭이 많아 일반 모델을 사용할 수 없고, 직접 학습 비용이 커 과한 설계라고 판단해 Elasticsearch를 선택</li>
+<li>한국어 분석기를 포함한 커스텀 이미지를 만들어 로컬, 테스트, 배포 환경에서 같은 이미지를 사용하도록 구성</li>
+<li>서버에서 이미지를 빌드할 때 배포가 타임아웃되던 문제를 CI에서 이미지를 빌드하고 서버는 내려받기만 하는 방식으로 해결</li>
+</ul></li>
+<li><strong>지도 데이터 구축: Chrome 확장 프로그램 Overlayable과 AI 에이전트 활용</strong>
+<ul>
+<li>실내 156개 층의 노드 5,179개와 간선 5,686개를 모두 AI 에이전트로 입력</li>
+<li>별도 편집기를 만들지 않고 <a href="http://geojson.io" target="_blank" rel="noopener">geojson.io</a> 지도 위에 층별 도면을 겹쳐 기존 점과 선 편집 기능을 활용하는 Chrome 확장 프로그램 Overlayable 개발</li>
+<li>사람이 입력하면 층당 약 30분이 걸리고 층마다 간선이 다르게 그려지던 작업을 브라우저를 조작하는 AI 에이전트에 맡겨, 검수 포함 평균 약 10분으로 단축</li>
+<li>AI 에이전트가 다루기 쉽도록 Overlayable을 재설계해 진행 단계를 화면 문구로 알리고, 층 전환을 직렬화하며, 패널 요소에 접근성 이름을 부여</li>
+<li>도구 사용법과 입력 절차를 지침 문서로 작성해 에이전트 컨텍스트로 제공하고, 배치부터 검수, 보정, 저장값 재검증까지를 한 번의 요청으로 수행하도록 표준화</li>
+<li>에이전트의 잘못된 연결을 막기 위해 추측 금지와 보류 목록 규칙을 정의하고 사람 검토 도구를 함께 설계</li>
+</ul></li>
+</ul>
+</div>
+</article>
+
+<article class="rs-entry rs-pair">
+<div class="rs-row">
+<h3 class="rs-title">WowDevelopers Platform - 개발 학회 웹 플랫폼</h3>
+<p class="rs-org">GDGoC Hongik 개발팀</p>
+</div>
+<div class="rs-row rs-row-date">
+<p class="rs-role">Backend Developer</p>
+<p class="rs-date">2026년 1월 - 현재</p>
+</div>
+<div class="rs-body">
+<p>교내 개발 학회 GDGoC Hongik의 회원 관리, 스터디 운영, 행사 신청을 통합 지원하는 학회 운영 웹 플랫폼입니다(활성 이용자 132명, 2026년 2학기 기준).</p>
+<p>2024년부터 운영 중인 서비스에 2026년 1월 합류해, 팀이 채택한 DDD-Lite 구조와 컨벤션에 맞춰 기능 추가, 운영 버그 수정, 서버 통합을 맡았습니다.</p>
+<p>서비스: <a href="https://onboarding.wawoo.dev/" target="_blank" rel="noopener">onboarding.wawoo.dev</a>, <a href="https://study.wawoo.dev/" target="_blank" rel="noopener">study.wawoo.dev</a> | 저장소: <a href="https://github.com/gdg-hongik-univ/gdsc-server" target="_blank" rel="noopener">github.com/gdg-hongik-univ/gdsc-server</a></p>
+<ul>
+<li><strong>개발 서버와 운영 서버 통합으로 추가 비용 사전 차단</strong>
+<ul>
+<li>프리 티어 만료를 앞두고 개발 서버와 운영 서버를 t4g.small 1대에 Docker Compose 프로젝트로 분리 배치</li>
+<li>두 서버가 같은 IP를 쓰게 되는 문제는, 관리 주체가 모호해지는 Nginx 대신 Cloudflare Origin Rule의 도메인 기반 포트 매핑으로 해결</li>
+<li>인스턴스 1대와 공인 IP 요금이 새로 발생하는 것을 막고, 개발 환경과 운영 환경의 아키텍처와 OS를 통일</li>
+</ul></li>
+<li><strong>팀의 DDD-Lite 구조와 컨벤션을 코드 리뷰로 익혀 반영한 기능 개발</strong>
+<ul>
+<li>디스코드 재연동: 본인의 기존 사용자명과 닉네임까지 중복으로 판정하던 문제를, 회원 정보가 필요한 판정은 도메인 서비스에 두는 팀의 DDD-Lite 규칙에 맞춰 해결</li>
+<li>최초 연동과 재연동을 엔티티 메서드로 분리하고, 디스코드 ID가 실제로 바뀐 경우에만 변경 이벤트를 발행해 이전 계정의 역할 회수를 기존 핸들러에 위임</li>
+<li>첫 PR의 리뷰를 바탕으로 구현을 다시 올리고, 2주간 네 차례의 리뷰에서 조회 위치, 네이밍, 이벤트 발행 조건에 대한 팀 규칙을 반영해 병합</li>
+<li>문서로 정리되지 않은 기준은 리뷰에서 직접 질문해 확인. 이벤트에 담을 정보의 범위를 묻고, 외부 호출 분리용 이벤트와 도메인 경계 분리용 이벤트를 구분하는 팀 기준을 반영</li>
+<li>무료 주문 처리: 핸들러가 무료 여부로 분기하던 구조를 없애고, 무료 주문도 주문 완료 이벤트로 유료 주문과 같은 경로를 타도록 정리</li>
+</ul></li>
+<li><strong>운영 버그 원인 분석과 수정</strong>
+<ul>
+<li>Sentry 알림과 트레이스로 원인을 좁혀 수정</li>
+<li>여러 페이지에 같은 데이터가 중복 조회되는 원인이 정렬 기준 없는 페이징 쿼리임을 확인하고 기본 키 정렬을 추가</li>
+</ul></li>
+<li><strong>Cloudflare R2 서명 URL 기반 파일 스토리지 공통 모듈 설계</strong>
+<ul>
+<li>Amazon S3와 Cloudflare R2의 과금 구조를 비교해, 이미지 저장으로 새 비용이 생기지 않는 것을 1순위로 두고 송신 비용이 없는 R2 선택. AWS와 별도 환경을 관리하는 부담은 감수</li>
+<li>서버 중계 방식과 비교해, 서버는 URL 서명만 하고 클라이언트가 R2와 직접 주고받는 방식을 선택해 EC2 송신 비용이 들지 않도록 구성</li>
+<li>객체 키를 문자열 대신 값 객체로 다뤄 임의의 문자열이 키로 쓰이지 않게 하고, 코드 리뷰 논의를 거쳐 키 생성과 URL 발급의 책임을 분리</li>
+<li>"도메인/UUID" 키 형식을 R2, S3, Google Cloud Storage, Azure Blob Storage가 모두 그대로 받는 것을 확인해, 스토리지를 옮겨도 저장한 키를 그대로 쓸 수 있도록 설계</li>
+<li>만료되는 URL이 아니라 객체 키를 저장하고, 권한, 파일 종류, 크기 정책은 호출하는 서비스의 책임으로 경계 설정</li>
+</ul></li>
+</ul>
+</div>
+</article>
+
+<article class="rs-entry rs-pair">
+<div class="rs-row">
+<h3 class="rs-title">HI-ARC Platform - 알고리즘 학회 웹 플랫폼</h3>
+<p class="rs-org">HI-ARC 개발팀</p>
+</div>
+<div class="rs-row rs-row-date">
+<p class="rs-role">Backend Lead</p>
+<p class="rs-date">2025년 5월 - 현재</p>
+</div>
+<div class="rs-body">
+<p>교내 알고리즘 학회 HI-ARC의 학회원과 스터디 운영, 문제 풀이 기록 기반 랭킹을 통합 관리하는 웹 플랫폼입니다(실사용자 약 50명).</p>
+<p>백엔드 리드로서 인증과 문제 풀이 데이터 저장 구조를 설계하고 구현했으며, AWS 인프라와 CI/CD 재구축, Lambda 기반 비동기 수집 처리, 이벤트 기반 동기화 구조를 맡았습니다.</p>
+<p>서비스: <a href="https://intra.hiarc-official.com/" target="_blank" rel="noopener">intra.hiarc-official.com</a> | 저장소: <a href="https://github.com/HIARC-Developers/HIARC-Platform-BE" target="_blank" rel="noopener">github.com/HIARC-Developers/HIARC-Platform-BE</a></p>
+<ul>
+<li><strong>DB 기반 이벤트 레지스트리로 이벤트 유실에 대응하는 동기화 구조 설계</strong>
+<ul>
+<li>도메인 이벤트 발행 이력을 비즈니스 트랜잭션과 함께 DB에 저장하는 트랜잭션 아웃박스 패턴을 적용해, 별도 인프라 없이 이벤트 유실에 대응</li>
+<li>커밋 후 별도 트랜잭션에서 외부 API를 호출하고, 실패한 이벤트는 재시도 관리자가 다시 제출. 재시도해도 결과가 같은 오류는 제외해 무한 재제출을 방지</li>
+<li>이벤트에는 ID만 담고 핸들러가 현재 DB 상태로 전체를 재구성해, 중복 호출돼도 결과가 같도록 설계</li>
+</ul></li>
+<li><strong>불필요한 과금 제거, 서버 통합과 DB 이전으로 인프라 비용 절감</strong>
+<ul>
+<li>합류 전부터 RDS에 붙어 있던 Public IP를 제거해 4개월간 발생하던 과금을 없애고, DB 접근은 EC2 bastion을 거치도록 구성</li>
+<li>RDS MySQL을 Supabase PostgreSQL로 이전하고, EC2 2대를 무료 체험 인스턴스 t4g.small 1대로 통합</li>
+<li>월 약 30달러이던 비용을 공인 IP 요금만 남도록 절감</li>
+<li>운영 배포를 릴리스 태그 트리거로 바꾸고, 빌드 없이 기존 이미지를 다시 배포하는 롤백 워크플로 추가</li>
+</ul></li>
+<li><strong>OAuth 2.0과 OIDC 로그인, 자체 토큰 발급과 RTR 구현</strong>
+<ul>
+<li>Google OAuth 2.0 로그인을 구현하고, 이후 로그인 주체를 외부 플랫폼의 OIDC(PKCE)로 전환</li>
+<li>외부 인증(OAuth 2.0, OIDC)은 로그인 시점의 신원 확인에만 쓰고, 이후 인증은 서버가 직접 발급한 토큰으로 처리</li>
+<li>토큰은 쿠키로 전달해 서브도메인 간 인증 정보를 유지하고, Refresh Token은 Redis에 저장</li>
+<li>Refresh Token 탈취에 대비해 재발급할 때마다 토큰을 교체하는 Rotating Refresh Token(RTR) 구현</li>
+<li>로그인 리다이렉트 동작을 커스터마이징해 회원가입 여부를 클라이언트에 전달</li>
+</ul></li>
+<li><strong>도메인 특성에 맞는 의도적인 반정규화 설계</strong>
+<ul>
+<li>회원마다 최근 365일의 일별 문제 해결 여부를 보관해야 하는 요구사항을, 관리 부담이 생기는 별도 저장소 추가 없이 RDB 안에서 해결</li>
+<li>0과 1로 이루어진 365자 고정 길이 문자열을 한 컬럼에 담는 의도적인 반정규화를 선택해 유지보수를 단순화하고, 매일 한 칸씩 밀어 갱신</li>
+</ul></li>
+<li><strong>AWS Lambda 기반 비동기 처리 구현</strong>
+<ul>
+<li>ChromeDriver가 Lambda에서 동작하도록 변경해 스케일 업/아웃 없이 프리 티어 한도 내에서 메모리 문제 해결</li>
+<li>이벤트 기반으로 Lambda를 호출하도록 설계해 비용을 효율화하고 프리 티어 한도 안에서 운영</li>
+<li>Lambda 스크래핑 로직을 비동기로 실행하고 완료 후 결과를 별도로 조회하도록 구성해 클라이언트 요청 대기 시간 문제 해결</li>
+</ul></li>
+<li><strong>AWS Lambda 기반 외부 API 호출</strong>
+<ul>
+<li>Lambda의 Cold Start 특성을 활용해 주기적으로 변경되는 IP로 외부 API를 호출하고 동일 IP 기준 rate limit에 대응</li>
+</ul></li>
+</ul>
+</div>
+</article>
+
+</section>
+
+<section class="rs-sec" id="publications">
+<h2 class="rs-h">출판물</h2>
+
+<article class="rs-entry">
+<div class="rs-row rs-row-date">
+<h3 class="rs-title"><a href="https://youtube.com/playlist?list=PLzhT5SKRqp2PMj5NOSZUlnoDRZzaX9bsZ" target="_blank" rel="noopener">GDGoC Hongik 26-1 스프링 시큐리티 스터디</a></h3>
+<p class="rs-date">2026년 4월</p>
+</div>
+<div class="rs-body">
+<p>스프링 시큐리티를 통한 인증/인가의 구현, 세션 및 토큰 방식 인증의 상황별 비교, 스프링 시큐리티 내부 구조를 파악하는 것을 주제로 6주간 매회 30분 분량으로 스터디 수강생들에게 발표했습니다.</p>
+</div>
+</article>
+
+<article class="rs-entry">
+<div class="rs-row rs-row-date">
+<h3 class="rs-title"><a href="https://youtu.be/zI9A1aPvI5w" target="_blank" rel="noopener">Cloudflare로 개발/운영 요청 분리하기</a></h3>
+<p class="rs-date">2026년 4월</p>
+</div>
+<div class="rs-body">
+<p>AWS 프리 티어의 만료로 인해, 두 EC2 인스턴스 각각에 있던 애플리케이션 서버를 하나의 인스턴스로 옮기게 되었습니다. 이 과정에서 두 애플리케이션 서버가 동일한 IP를 공유하게 된 문제를, Cloudflare로 어떻게 해결하였는지 교내 개발 학회 GDG 세미나에서 발표했습니다.</p>
+</div>
+</article>
+
+<article class="rs-entry">
+<div class="rs-row rs-row-date">
+<h3 class="rs-title"><a href="https://youtu.be/iH53ElrWV6U" target="_blank" rel="noopener">AWS Lambda로 가볍게 웹 스크래핑</a></h3>
+<p class="rs-date">2025년 11월</p>
+</div>
+<div class="rs-body">
+<p>AWS 프리 티어 단일 EC2 인스턴스에서 ChromeDriver의 메모리 사용량이 부담되는 문제를 설명했습니다. 이를 AWS Lambda로 오프로드하는 방법을 주제로 교내 개발 학회 GDG 세미나에서 발표했습니다.</p>
+</div>
+</article>
+
+</section>
+
+</div>
+
+
+<aside class="rs-side">
+
+<section class="rs-sec" id="skills">
+<h2 class="rs-h">기술</h2>
+
+<article class="rs-entry">
+<h3 class="rs-title">Backend</h3>
+<div class="rs-body">
+<ul>
+<li>Language &amp; Framework: Java, Kotlin, Spring Boot, Spring Data JPA</li>
+<li>Data: PostgreSQL, MySQL, Redis, ClickHouse, Elasticsearch</li>
+<li>Messaging: Kafka, Strimzi</li>
+<li>AWS: EC2, EKS, RDS, S3, Lambda</li>
+<li>Container &amp; CI/CD: Docker, GitHub Actions</li>
+<li>Cloudflare: R2, Origin Rules</li>
+<li>Observability: OpenTelemetry, Prometheus, Grafana, Loki, Tempo, CloudWatch, Sentry</li>
+<li>Test: k6</li>
+<li>Collaboration: GitHub, Jira</li>
+</ul>
+</div>
+</article>
+
+</section>
+
+<section class="rs-sec" id="contacts">
+<h2 class="rs-h">연락처</h2>
+
+<article class="rs-entry">
+<h3 class="rs-title">이력서</h3>
+<p class="rs-contact"><a href="https://ashcircle.github.io/resume/">https://ashcircle.github.io/resume/</a></p>
+</article>
+
+<article class="rs-entry">
+<h3 class="rs-title">GitHub</h3>
+<p class="rs-contact"><a href="https://github.com/AshCircle" target="_blank" rel="noopener">https://github.com/AshCircle</a></p>
+</article>
+
+<article class="rs-entry">
+<h3 class="rs-title">블로그</h3>
+<p class="rs-contact"><a href="https://eshcircle.tistory.com/" target="_blank" rel="noopener">https://eshcircle.tistory.com/</a></p>
+</article>
+
+</section>
+
+<section class="rs-sec" id="education">
+<h2 class="rs-h">학력</h2>
+
+<article class="rs-entry rs-pair">
+<div class="rs-row">
+<h3 class="rs-title">Software Maestro</h3>
+<p class="rs-org">서울</p>
+</div>
+<div class="rs-row rs-row-date">
+<p class="rs-role">17th Trainee</p>
+<p class="rs-date">2026년 4월 - 2026년 11월</p>
+</div>
+<div class="rs-body">
+<ul>
+<li>현업 전문가의 정규 멘토링과 자유 멘토링 참여
+<ul>
+<li>서비스 기획과 MVP 범위 설정, 백엔드 아키텍처 및 시스템 안정화 방향 검토</li>
+<li>프로젝트 리뷰에서 받은 피드백을 기능 우선순위와 설계 및 개발 과정에 반영</li>
+</ul></li>
+<li>AWS 공식 교육 Cloud Architecture 트랙 수료 (2026.07)
+<ul>
+<li>Architecting on AWS, Agentic AI Foundations, Building Agentic AI with Amazon Bedrock AgentCore</li>
+</ul></li>
+<li>Pulsemetry 프로젝트 백엔드 개발 (2026.06 - 2026.11)</li>
+<li>Upstage AI 기술 교육 수료 (2026.05)
+<ul>
+<li>프로젝트 "커널을 좋아하는 옆자리의 그녀" 백엔드 개발, 1위 프로젝트 수상</li>
+</ul></li>
+<li>SAP 디자인씽킹 기획 교육 수료 (2026.04)</li>
+</ul>
+</div>
+</article>
+
+<article class="rs-entry rs-pair">
+<div class="rs-row">
+<h3 class="rs-title">홍익대학교</h3>
+<p class="rs-org">서울</p>
+</div>
+<div class="rs-row rs-row-date">
+<p class="rs-role">컴퓨터공학 전공 재학 중</p>
+<p class="rs-date">2021년 3월 - 2027년 2월</p>
+</div>
+<div class="rs-body">
+<ul>
+<li>AWS 학회 ACC Hongik 학회원 (2025.03 - 2025.08)</li>
+<li>알고리즘 학회 HI-ARC 학회원 (2024.09 - 현재)
+<ul>
+<li>백엔드 개발팀 (2025.05 - 현재)</li>
+</ul></li>
+<li>개발 학회 GDGoC Hongik 학회원 (2024.03 - 현재)
+<ul>
+<li>코어팀 백엔드 파트 리드 (2026.03 - 2026.08)</li>
+<li>백엔드 개발팀 (2026.01 - 현재)</li>
+</ul></li>
+</ul>
+</div>
+</article>
+
+</section>
+
+<section class="rs-sec" id="certifications">
+<h2 class="rs-h">자격증</h2>
+
+<article class="rs-entry rs-pair">
+<div class="rs-row">
+<h3 class="rs-title">AWS Certified Solutions Architect - Associate</h3>
+</div>
+<div class="rs-row rs-row-date">
+<p class="rs-role">Amazon Web Services</p>
+<p class="rs-date">2026년 11월</p>
+</div>
+</article>
+
+<article class="rs-entry rs-pair">
+<div class="rs-row">
+<h3 class="rs-title">TOPCIT - Level 3</h3>
+</div>
+<div class="rs-row rs-row-date">
+<p class="rs-role">정보통신기획평가원</p>
+<p class="rs-date">2026년 10월</p>
+</div>
+</article>
+
+<article class="rs-entry rs-pair">
+<div class="rs-row">
+<h3 class="rs-title">PCCP - Level 2</h3>
+</div>
+<div class="rs-row rs-row-date">
+<p class="rs-role">(주)그렙</p>
+<p class="rs-date">2025년 6월</p>
+</div>
+</article>
+
+</section>
+
+</aside>
+
+</div>
+</main>
+<footer class="site-foot"><div class="in">
+  <span>김재원</span>
+  <span class="fl"><a href="mailto:eshcirc1e@gmail.com">eshcirc1e@gmail.com</a> · <a href="https://github.com/AshCircle" rel="noopener">GitHub</a> · <a href="https://eshcircle.tistory.com" rel="noopener">블로그</a> · <a href="../resume/">이력서</a></span>
+  <span>마지막 갱신 2026-12-22</span>
+</div></footer>
+<script>
+(function () {
+  var b = document.getElementById('rs-print');
+  if (!b || !window.print) return;
+  b.hidden = false;
+  b.addEventListener('click', function () { window.print(); });
+})();
+</script>
+</body>
+</html>

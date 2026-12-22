@@ -1,0 +1,114 @@
+/* 이력서 페이지(/resume/). site.css 다음에 싣고, 색과 글꼴은 site.css의 것을 그대로 받는다.
+   구성과 배치는 refresh.cv에 있던 이력서를 따른다:
+     위에 이름과 소개, 그 아래 두 칸(왼쪽 30%에 기술·연락처·학력·자격증, 오른쪽 70%에 프로젝트·출판물).
+     항목 머리는 "이름 | 소속", "역할 | 기간"의 두 줄. 좁은 화면에서는 한 칸으로 잇고 프로젝트가 먼저 온다.
+   글꼴, 색, 섹션 제목 줄, 링크, 목록 줄표, 항목 사이의 가는 줄은 포트폴리오 사이트의 것이다(본인 요청, 2026-12-22). */
+
+.rs { position: relative; max-width: calc(var(--w) + var(--pad) * 2); margin: 0 auto; padding: clamp(40px, 7vw, 76px) var(--pad) clamp(52px, 8vw, 88px); }
+.rs :where(p, h1, h2, h3) { margin: 0; }
+.site-nav a[aria-current="page"] { color: var(--ink); font-weight: 600; }
+
+/* 인쇄 단추: 이름 줄의 오른쪽 끝 */
+.rs-print { position: absolute; top: clamp(40px, 7vw, 76px); right: var(--pad); margin-top: .5rem; background: none; color: inherit; font-family: inherit; font-size: .84rem; cursor: pointer; }
+.rs-print[hidden] { display: none; }
+
+/* ---------- 이름과 소개 ---------- */
+.rs-profile { padding-bottom: clamp(40px, 6vw, 64px); }
+.rs-name { font-size: clamp(1.7rem, 4.6vw, 2.4rem); font-weight: 600; letter-spacing: -.028em; line-height: 1.34; }
+.rs-email { font-size: .95rem; color: var(--ink-2); margin-top: 4px; }
+.rs-email a { border-bottom: 1px solid var(--rule); }
+.rs-email a:hover { color: var(--spot-ink); border-color: currentColor; }
+.rs-about { margin-top: 24px; max-width: 46em; color: var(--ink-2); line-height: 1.8; }
+.rs-about p:first-child { margin-bottom: 8px; }
+.rs-about strong { color: var(--ink); font-size: 1.12rem; letter-spacing: -.012em; line-height: 1.5; }
+
+/* ---------- 두 칸 ---------- */
+.rs-cols { display: grid; grid-template-columns: 30fr 70fr; column-gap: clamp(32px, 4.4vw, 56px); align-items: start; }
+.rs-main { grid-column: 2; grid-row: 1; min-width: 0; container: rs-col / inline-size; }
+.rs-side { grid-column: 1; grid-row: 1; min-width: 0; }
+.rs-sec + .rs-sec { margin-top: clamp(40px, 6vw, 60px); }
+.rs-h { font-size: 1.3rem; font-weight: 600; letter-spacing: -.012em; line-height: 1.4; border-top: 1.5px solid var(--ink); padding-top: 14px; margin-bottom: 18px; }
+
+/* ---------- 항목 ---------- */
+.rs-entry + .rs-entry { margin-top: 26px; padding-top: 24px; border-top: 1px solid var(--rule); }
+.rs-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 16px; }
+.rs-row-date { flex-wrap: nowrap; }
+.rs-row + .rs-row { margin-top: 3px; }
+.rs-title { flex: 1 1 max-content; max-width: 100%; font-size: 1.12rem; font-weight: 600; letter-spacing: -.012em; line-height: 1.45; }
+.rs-row-date > .rs-title { flex: 0 1 auto; }
+.rs-org { flex: 0 1 max-content; max-width: 100%; font-size: .86rem; color: var(--mute); line-height: 1.55; }
+.rs-role { flex: 0 1 auto; font-size: .9rem; color: var(--ink-2); line-height: 1.55; }
+.rs-date { flex: 0 0 auto; max-width: 100%; font-size: .84rem; color: var(--mute); line-height: 1.55; text-align: right; white-space: nowrap; }
+
+.rs-body { min-width: 0; margin-top: 12px; font-size: .95rem; line-height: 1.7; }
+.rs-body p + p { margin-top: 4px; }
+.rs-body ul { margin: 0; padding-left: 1.15em; list-style-type: "\2013\00a0\00a0"; }
+.rs-body li { margin: 5px 0; }
+.rs-body li::marker { color: var(--mute); }
+.rs-body p + ul { margin-top: 14px; }
+.rs-body > ul > li:has(> ul) { margin-top: 14px; }        /* 아래에 딸린 목록이 있는 묶음은 위를 띄운다 */
+.rs-body ul ul { color: var(--ink-2); }
+.rs-body ul ul li { margin: 4px 0; }
+
+/* 링크: 사이트의 본문 링크와 같게. 밖으로 나가는 링크에는 화살표 */
+.rs-body a, .rs-contact a { display: inline-block; max-width: 100%; vertical-align: top; text-indent: 0; color: var(--spot-ink); text-decoration: underline; text-decoration-color: rgba(14, 107, 88, .35); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.rs-body a:hover, .rs-contact a:hover { text-decoration-color: currentColor; }
+.rs-title a:hover { color: var(--spot-ink); }
+.rs a[target="_blank"]::after { content: "\2197"; font-size: .8em; font-weight: 400; margin-left: .15em; display: inline-block; text-decoration: none; }
+/* 제목 링크는 여러 줄로 흐르므로 화살표를 마지막 낱말에 붙여 둔다(U+2060은 줄을 나누지 않는 폭 없는 글자) */
+.rs-title a[target="_blank"]::after { content: "\2060\2197"; display: inline; color: var(--spot-ink); }
+.rs-contact { font-size: .92rem; line-height: 1.6; margin-top: 2px; padding-left: 1.15em; text-indent: -1.15em; }
+.rs-contact::before { content: "\2013\00a0\00a0"; color: var(--mute); }
+
+/* 좁은 칸에서는 항목 머리를 한 줄씩 세운다: 이름, 역할, 소속, 기간 */
+.rs-side .rs-entry, .rs-side .rs-row { display: block; }
+.rs-side .rs-pair { display: flex; flex-direction: column; }
+.rs-side .rs-pair > .rs-row { display: contents; }
+.rs-side .rs-title { order: 1; } .rs-side .rs-role { order: 2; } .rs-side .rs-org { order: 3; } .rs-side .rs-date { order: 4; text-align: left; }
+.rs-side .rs-body { order: 5; }
+.rs-side .rs-role, .rs-side .rs-org, .rs-side .rs-date { margin-top: 1px; }
+@container rs-col (max-width: 30em) {
+  .rs-pair { display: flex; flex-direction: column; }
+  .rs-pair > .rs-row { display: contents; }
+  .rs-pair .rs-title { order: 1; } .rs-pair .rs-role { order: 2; margin-top: 3px; } .rs-pair .rs-org { order: 3; } .rs-pair .rs-date { order: 4; text-align: left; }
+  .rs-pair > .rs-body { order: 5; }
+}
+@container rs-col (max-width: 400px) {
+  .rs-row-date { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .rs-row-date .rs-date { text-align: left; }
+}
+
+/* 넓은 화면의 왼쪽 칸: 글자를 한 단계 줄인다 */
+@media (min-width: 769px), print {
+  .rs-side .rs-h { font-size: 1.08rem; padding-top: 16px; margin-bottom: 14px; }
+  .rs-side .rs-entry + .rs-entry { margin-top: 14px; padding-top: 13px; border-top-color: var(--rule-2); }
+  .rs-side .rs-title { font-size: .95rem; line-height: 1.5; }
+  .rs-side .rs-role { font-size: .86rem; }
+  .rs-side .rs-org, .rs-side .rs-date { font-size: .82rem; }
+  .rs-side .rs-body { font-size: .86rem; line-height: 1.62; margin-top: 8px; }
+  .rs-side .rs-body li { margin: 4px 0; }
+  .rs-side .rs-body ul ul li { margin: 3px 0; }
+  .rs-side .rs-body > ul > li:has(> ul) { margin-top: 9px; }
+  .rs-side .rs-contact { font-size: .86rem; }
+}
+
+/* 한 칸 배치: 프로젝트와 출판물이 먼저, 왼쪽 칸의 내용이 뒤에 */
+@media screen and (max-width: 768px) {
+  .rs-cols { display: block; }
+  .rs-side { margin-top: clamp(40px, 6vw, 60px); container: rs-col / inline-size; }
+  .rs-side .rs-title { font-size: 1.05rem; }
+}
+
+/* ---------- 인쇄 ---------- */
+@page { size: A4; margin: 12mm 12mm 13mm; }
+@media print {
+  html { font-size: 12px; }
+  .site-head, .site-foot, .skip, .rs-print { display: none !important; }
+  .rs { max-width: none; padding: 0; }
+  .rs-profile { padding-bottom: 28px; }
+  .rs-cols { column-gap: 28px; }
+  .rs-sec + .rs-sec { margin-top: 30px; }
+  .rs-h, .rs-row { break-after: avoid; }
+  .rs-row, .rs-body li li, .rs-side .rs-entry { break-inside: avoid; }
+  .rs a[target="_blank"]::after { display: none; }
+}
