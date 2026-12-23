@@ -105,9 +105,7 @@ img { max-width: 100%; }
 .pj { position: relative; display: grid; grid-template-columns: var(--idw) 1fr; column-gap: var(--gapx); padding: 22px 0 24px; border-bottom: 1px solid var(--rule); }
 .pj .pj-name { font-size: 1.28rem; font-weight: 600; letter-spacing: -.012em; line-height: 1.3; margin: 0; }
 .pj-name a::after { content: ""; position: absolute; inset: 0; }          /* 줄 전체가 링크 */
-.pj-name a::before { content: "\2192"; float: right; font-weight: 300; color: var(--mute); transition: transform .15s, color .15s; }
 .pj:hover .pj-name a { color: var(--spot-ink); }
-.pj:hover .pj-name a::before { color: var(--spot-ink); transform: translateX(3px); }
 .pj-kind { font-size: .86rem; color: var(--mute); line-height: 1.55; margin: 5px 0 0; }
 .pj-role { font-size: .86rem; color: var(--ink-2); margin: 6px 0 0; }
 .pj-period { display: none; }
@@ -119,6 +117,10 @@ img { max-width: 100%; }
 .pj-when.in { color: #fff; background: none; padding: 0; }
 .pj-hl { font-size: .98rem; line-height: 1.72; margin: 12px 0 0; }
 .pj-tags { font-size: .84rem; color: var(--mute); margin: 8px 0 0; }
+.pj-more { display: inline-block; margin-top: 14px; padding: .3em .9em; border: 1px solid var(--ink); font-size: .88rem; font-weight: 600; color: var(--ink); transition: background .15s, color .15s; }   /* 프로젝트 상세로 가는 단추. 누르는 영역은 줄 전체다 */
+.pj-more i { display: inline-block; font-style: normal; font-weight: 400; margin-left: .15em; transition: transform .15s; }
+.pj:hover .pj-more, .pj:focus-within .pj-more { background: var(--ink); color: #fff; }
+.pj:hover .pj-more i { transform: translateX(3px); }
 
 /* 글, 학력과 자격, 기술 */
 .sec .posts { list-style: none; margin: 0; padding: 0; }

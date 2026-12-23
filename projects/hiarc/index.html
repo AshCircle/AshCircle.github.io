@@ -168,7 +168,7 @@
         </ul>
       </div>
     </div>
-    <div class="foot"><b>이후</b>&nbsp; 2026-08에 외부 문제 풀이 플랫폼의 파트너 API로 전환하면서 이 구조를 다시 설계("레이팅 집계 재설계" 절).</div>
+    <div class="foot"><b>결과</b>&nbsp; 전환 뒤 Solved.ac의 IP 차단은 재발하지 않음. 2026-08에 외부 문제 풀이 플랫폼의 파트너 API로 전환하면서 이 구조를 다시 설계("레이팅 집계 재설계" 절).</div>
   </div>
 
   <div class="decision">
@@ -225,12 +225,13 @@
         <li>Google OAuth 2.0 로그인을 구현하고 이후 로그인 주체를 외부 문제 풀이 플랫폼의 OIDC(PKCE)로 전환</li>
         <li>외부 인증은 로그인 시점의 신원 확인에만 쓰고 이후 인증은 서버가 직접 발급한 토큰으로 처리</li>
         <li>토큰은 쿠키로 전달해 서브도메인 간 인증 정보를 유지하고 Refresh Token은 Redis에 저장</li>
+        <li>로그인 성공 뒤의 리다이렉트 동작을 커스터마이징해 회원가입이 필요한지를 클라이언트에 전달</li>
         <li>Refresh Token 탈취에 대비해 재발급할 때마다 토큰을 교체(Rotating Refresh Token)</li>
       </ul>
       <h2 id="sec-8">의도적인 반정규화</h2>
       <ul>
         <li>회원마다 최근 365일의 일별 문제 해결 여부를 보관해야 했고 별도 저장소 없이 RDB 안에서 해결</li>
-        <li>0과 1로 이루어진 365자 고정 길이 문자열을 한 컬럼에 담고 매일 한 칸씩 밀어 갱신</li>
+        <li>한 컬럼에 담는 편이 유지보수에 유리하다고 판단해 0과 1로 이루어진 365자 고정 길이 문자열로 저장하고 매일 한 칸씩 밀어 갱신</li>
       </ul>
     </div>
     <div>
@@ -343,7 +344,7 @@
 <footer class="site-foot"><div class="in">
   <span>김재원</span>
   <span class="fl"><a href="mailto:eshcirc1e@gmail.com">eshcirc1e@gmail.com</a> · <a href="https://github.com/AshCircle" rel="noopener">GitHub</a> · <a href="https://eshcircle.tistory.com" rel="noopener">블로그</a> · <a href="../../resume/">이력서</a></span>
-  <span>마지막 갱신 2026-12-22</span>
+  <span>마지막 갱신 2026-12-23</span>
 </div></footer>
 <script>
 (function () {
